@@ -4,7 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MazdaLab Taller — Diagnóstico Modular</title>
-  <link rel="stylesheet" href="assets/app.css" />
+  <!-- Apuntando directo a la raíz -->
+  <link rel="stylesheet" href="app.css" />
 </head>
 <body class="app-shell">
   <!-- BARRA LATERAL IZQUIERDA -->
@@ -52,7 +53,7 @@
     <div class="sidebar-footer">
       <div class="tech-status">
         <strong>Mecánico Autorizado</strong>
-        <span class="status-online">● Sistema Listo • Base Local/JSON</span>
+        <span class="status-online">● Sistema Listo • Base Raíz</span>
       </div>
     </div>
   </aside>
@@ -115,7 +116,7 @@
       </div>
     </div>
 
-    <!-- VISTA DE DIAGRAMAS / TORQUE (PLACEHOLDERS FUNCIONALES) -->
+    <!-- VISTA DE DIAGRAMAS / TORQUE -->
     <div id="viewExtra" class="single-view hidden">
       <div class="card-box" id="extraContent"></div>
     </div>
@@ -132,7 +133,7 @@
   </div>
 
   <script>
-    // BASE DE DATOS MAESTRA (Se fusiona con data/dtc-mazda.json si existe)
+    // BASE DE DATOS MAESTRA (Se fusiona con dtc-mazda.json en la raíz si existe)
     const FALLBACK_DTC = [
       {
         codigo: "P0171",
@@ -155,7 +156,7 @@
         ],
         pinout: {
           componente: "MAF Sensor Connector (5 Pines)",
-          imagen: "img/componentes/maf_connector.png",
+          imagen: "maf_connector.png",
           fallbackSvg: `<svg viewBox="0 0 360 150" class="tech-svg">
             <rect x="40" y="25" width="280" height="80" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
             <rect x="130" y="12" width="100" height="14" rx="4" fill="#334155"/>
@@ -191,7 +192,7 @@
         ],
         diagramaRapido: {
           titulo: "Diagrama Eléctrico Rápido (MAF & PCM)",
-          imagen: "img/componentes/pcm_maf_diagram.png",
+          imagen: "pcm_maf_diagram.png",
           fallbackSvg: `<svg viewBox="0 0 320 140" class="tech-svg">
             <rect x="15" y="20" width="75" height="100" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
             <text x="52" y="40" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">PCM</text>
@@ -234,7 +235,7 @@
         ],
         pinout: {
           componente: "Válvula EGR Paso a Paso (6 Pines)",
-          imagen: "img/componentes/egr_connector.png",
+          imagen: "egr_connector.png",
           fallbackSvg: `<svg viewBox="0 0 360 130" class="tech-svg">
             <rect x="60" y="25" width="240" height="70" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
             <text x="180" y="55" fill="#e2e8f0" font-size="12" text-anchor="middle">[1:S1] [2:+12V] [3:S2]</text>
@@ -254,7 +255,7 @@
         herramientas: ["Escáner con test de actuadores", "Multímetro digital", "Limpiador de carburador / ultrasonido"],
         diagramaRapido: {
           titulo: "Circuito Actuador EGR & PCM",
-          imagen: "img/componentes/egr_diagram.png",
+          imagen: "egr_diagram.png",
           fallbackSvg: `<svg viewBox="0 0 320 120" class="tech-svg">
             <rect x="20" y="20" width="80" height="80" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
             <text x="60" y="65" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">PCM</text>
@@ -289,7 +290,7 @@
         ],
         pinout: {
           componente: "Conector DLC OBD-II (Red HS-CAN)",
-          imagen: "img/componentes/obd2_pinout.png",
+          imagen: "obd2_pinout.png",
           fallbackSvg: `<svg viewBox="0 0 360 130" class="tech-svg">
             <polygon points="40,25 320,25 300,95 60,95" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
             <text x="180" y="52" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">Pin 6: HS-CAN High (~2.7V)</text>
@@ -309,7 +310,7 @@
         herramientas: ["Multímetro automotriz", "Osciloscopio 2 canales", "Punta lógica"],
         diagramaRapido: {
           titulo: "Topología Bus HS-CAN Mazda",
-          imagen: "img/componentes/can_topology.png",
+          imagen: "can_topology.png",
           fallbackSvg: `<svg viewBox="0 0 320 120" class="tech-svg">
             <rect x="15" y="35" width="75" height="50" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
             <text x="52" y="64" fill="#ef4444" font-size="11" text-anchor="middle">PCM (120Ω)</text>
@@ -329,34 +330,34 @@
       }
     ];
 
-    // BASE DE DATOS DE IMÁGENES DE COMPONENTES (Para el módulo visual)
+    // BASE DE DATOS DE IMÁGENES DE COMPONENTES (Rutas en la raíz)
     const COMPONENTES_DB = [
       {
         id: "maf-mzr",
         nombre: "Sensor MAF / IAT (5 Pines)",
         sistema: "Admisión • Mazda 3 / 6 / Demio",
-        imagen: "img/componentes/maf_connector.png",
+        imagen: "maf_connector.png",
         descripcion: "Pin 1: +12V | Pin 2: GND | Pin 3: IAT | Pin 4: Señal MAF (1.1V-1.4V ralentí) | Pin 5: Masa PCM."
       },
       {
         id: "cmp-ckp",
         nombre: "Sensores CKP y CMP (Efecto Hall)",
         sistema: "Sincronización • Motores MZR 2.0 / 2.3",
-        imagen: "img/componentes/ckp_cmp_pinout.png",
+        imagen: "ckp_cmp_pinout.png",
         descripcion: "Alimentación +12V o +5V según año, masa de referencia y señal cuadrada 0-5V sincronizada (rueda fónica 36-1)."
       },
       {
         id: "tcm-solenoides",
         nombre: "Conector Solenoides Transmisión FN4A-EL / FS5A-EL",
         sistema: "Transmisión Automática",
-        imagen: "img/componentes/tcm_solenoids.png",
+        imagen: "tcm_solenoids.png",
         descripcion: "Resistencia de solenoides Shift A/B/C: 12-16 Ω. Solenoides EPC / PWM: 3-5 Ω."
       },
       {
         id: "obd2-can",
         nombre: "Conector Diagnóstico OBD-II (HS-CAN / MS-CAN)",
         sistema: "Redes de Comunicación",
-        imagen: "img/componentes/obd2_pinout.png",
+        imagen: "obd2_pinout.png",
         descripcion: "HS-CAN: Pines 6 y 14 (60 Ω). MS-CAN (Carrocería): Pines 3 y 11."
       }
     ];
@@ -371,7 +372,6 @@
     const dtcForm = document.getElementById("dtcForm");
     const dtcInput = document.getElementById("dtcInput");
 
-    // Cambio de vehículo activo
     selectEl.addEventListener("change", () => {
       const val = selectEl.value;
       badgeEl.textContent = val;
@@ -387,10 +387,10 @@
       motorInfoEl.textContent = savedVehicle.split("•")[1]?.trim() || savedVehicle;
     }
 
-    // Cargar JSON externo si está disponible en GitHub Pages
+    // Buscar dtc-mazda.json en la raíz
     async function initCatalog() {
       try {
-        const res = await fetch("data/dtc-mazda.json", { cache: "no-store" });
+        const res = await fetch("dtc-mazda.json", { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data) && data.length) {
@@ -403,7 +403,6 @@
       renderGaleria();
     }
 
-    // Buscar DTC
     function searchDtc(query) {
       const q = (query || "").trim().toUpperCase();
       if (!q) return;
@@ -426,7 +425,7 @@
         document.getElementById("dtcCard").innerHTML = `
           <div class="empty-state">
             <h2>Sin resultados para "${q}"</h2>
-            <p class="muted">Este código aún no está registrado en <code>data/dtc-mazda.json</code>.</p>
+            <p class="muted">Este código aún no está registrado en <code>dtc-mazda.json</code>.</p>
           </div>
         `;
       }
@@ -444,13 +443,11 @@
       });
     });
 
-    // Renderizar tarjeta central y panel derecho
     function renderAll() {
       const d = currentDtc;
       const vehiculoShort = selectEl.value.split("•")[0].trim();
       document.getElementById("breadcrumbText").textContent = `${vehiculoShort} > ${d.sistema} > ${d.codigo}`;
 
-      // Contenido según la pestaña activa
       let tabBody = "";
       if (activeTab === "sintomas") {
         tabBody = `
@@ -521,7 +518,6 @@
         </div>
       `;
 
-      // Panel Derecho
       document.getElementById("rightSidebar").innerHTML = `
         <div class="side-card">
           <h4>🛠 Herramientas requeridas</h4>
@@ -558,13 +554,12 @@
       renderAll();
     };
 
-    // Galería de componentes visuales
     function renderGaleria() {
       const grid = document.getElementById("galeriaComponentes");
       grid.innerHTML = COMPONENTES_DB.map((comp) => `
         <div class="gallery-item" onclick="openModal('${comp.nombre}', '${comp.imagen}', '${comp.descripcion}')">
           <div class="gallery-thumb">
-            <img src="${comp.imagen}" alt="${comp.nombre}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22160%22><rect width=%22100%%22 height=%22100%%22 fill=%22%230f172a%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-family=%22sans-serif%22 font-size=%2213%22 text-anchor=%22middle%22>Subir: ${comp.imagen}</text></svg>'" />
+            <img src="${comp.imagen}" alt="${comp.nombre}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22160%22><rect width=%22100%%22 height=%22100%%22 fill=%22%230f172a%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-family=%22sans-serif%22 font-size=%2213%22 text-anchor=%22middle%22>Subir a raíz: ${comp.imagen}</text></svg>'" />
           </div>
           <div class="gallery-info">
             <span class="tag">${comp.sistema}</span>
@@ -575,7 +570,6 @@
       `).join("");
     }
 
-    // Navegación entre módulos laterales
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
@@ -595,7 +589,7 @@
         } else if (view === "diagramas") {
           document.getElementById("viewExtra").classList.remove("hidden");
           document.getElementById("moduloTitulo").textContent = "Diagramas Eléctricos";
-          document.getElementById("extraContent").innerHTML = `<h2>Esquemas Eléctricos por Sistema</h2><p class="muted">Selecciona un código DTC o sube tus diagramas en PDF/PNG a la carpeta <code>img/componentes/</code> para vincularlos aquí.</p>`;
+          document.getElementById("extraContent").innerHTML = `<h2>Esquemas Eléctricos por Sistema</h2><p class="muted">Selecciona un código DTC o sube tus diagramas en PNG/JPG a la raíz del repositorio para vincularlos aquí.</p>`;
         } else if (view === "torque") {
           document.getElementById("viewExtra").classList.remove("hidden");
           document.getElementById("moduloTitulo").textContent = "Especificaciones de Torque & Ajustes";
@@ -612,13 +606,12 @@
       });
     });
 
-    // Modal de imagen ampliada
     window.openModal = function(title, imgSrc, caption) {
       document.getElementById("modalTitle").textContent = title;
       const img = document.getElementById("modalImg");
       img.src = imgSrc;
       img.onerror = function() {
-        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><rect width='100%' height='100%' fill='%230f172a'/><text x='50%' y='45%' fill='%2338bdf8' font-family='sans-serif' font-size='16' text-anchor='middle'>Imagen pendiente por subir al repositorio:</text><text x='50%' y='58%' fill='%23e2e8f0' font-family='monospace' font-size='14' text-anchor='middle'>" + imgSrc + "</text></svg>";
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><rect width='100%' height='100%' fill='%230f172a'/><text x='50%' y='45%' fill='%2338bdf8' font-family='sans-serif' font-size='16' text-anchor='middle'>Imagen pendiente por subir a la raíz:</text><text x='50%' y='58%' fill='%23e2e8f0' font-family='monospace' font-size='14' text-anchor='middle'>" + imgSrc + "</text></svg>";
       };
       document.getElementById("modalCaption").textContent = caption;
       document.getElementById("imgModal").classList.remove("hidden");
