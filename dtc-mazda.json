@@ -129,6 +129,16 @@
         "archivo": "injector_pinout.png",
         "etiqueta": "Inyector de Combustible / Sensor Riel",
         "origen": "pinout"
+      },
+      {
+        "archivo": "fuel_system_diagram.png",
+        "etiqueta": "Esquema Inyección & Bomba Combustible",
+        "origen": "foto_taller"
+      },
+      {
+        "archivo": "injector_pinout.png",
+        "etiqueta": "Inyector de Combustible / Sensor Riel",
+        "origen": "foto_taller"
       }
     ],
     "repuestos": [
