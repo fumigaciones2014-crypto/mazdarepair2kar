@@ -1,0 +1,154 @@
+[
+  {
+    "codigo": "P0171",
+    "titulo": "Mezcla Pobre en Banco 1 (System Too Lean - Bank 1)",
+    "severidad": "Media • Luz Check Engine (MIL) Activa",
+    "sistema": "Combustible / Admisión de Aire",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Allegro",
+      "Demio"
+    ],
+    "resumen": "Exceso de aire no medido o déficit de combustible detectado por el sensor de oxígeno / MAF.",
+    "causas": [
+      {
+        "texto": "Fuga de vacío en múltiple de admisión o manguera PCV",
+        "prob": "65%"
+      },
+      {
+        "texto": "Sensor MAF contaminado o defectuoso",
+        "prob": "20%"
+      },
+      {
+        "texto": "Baja presión de combustible / filtro obstruido",
+        "prob": "10%"
+      },
+      {
+        "texto": "Fugas en el escape antes de sonda O2",
+        "prob": "5%"
+      }
+    ],
+    "pruebas": [
+      "Verificar valores de LTFT / STFT con escáner (> +15% en ralentí confirma fuga de vacío).",
+      "Inspección visual o con máquina de humo en mangueras de vacío, ducto de admisión y válvula PCV.",
+      "Comprobar flujo de masa de aire (MAF) en ralentí (~2.0 - 2.5 g/s a temperatura normal) y limpiar filamento.",
+      "Medir presión de combustible en riel (~3.5 - 4.1 bar / 50 - 60 psi)."
+    ],
+    "pinout": {
+      "componente": "MAF Sensor Connector (5 Pines)",
+      "imagen": "maf_connector.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 150' class='tech-svg'><rect x='40' y='25' width='280' height='80' rx='14' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='70' fill='#e2e8f0' font-size='12' text-anchor='middle'>1:+12V | 2:GND | 3:IAT | 4:Señal MAF | 5:GND-Sig</text></svg>",
+      "valores": [
+        "Pin 1: +12V Alimentación desde relé principal (IGN ON)",
+        "Pin 2: Masa de potencia (GND chasis)",
+        "Pin 3: Señal temperatura aire admisión (IAT ~2.5V a 20°C)",
+        "Pin 4: Señal MAF en ralentí: 1.1V - 1.4V DC (acelerando sube a 3.5V+)",
+        "Pin 5: Masa de referencia electrónica desde PCM"
+      ]
+    },
+    "solucion": [
+      "Reemplazar manguera PCV agrietada debajo del múltiple de admisión (falla clásica en motores MZR LF/L3).",
+      "Limpiar sensor MAF exclusivamente con limpiador dieléctrico de contactos / MAF cleaner (nunca tocar el hilo).",
+      "Borrar códigos KAM / reiniciar adaptativos de combustible con escáner tras la reparación."
+    ],
+    "herramientas": [
+      "Manómetro de presión de combustible",
+      "Probador de humo / limpiador MAF",
+      "Escáner OBD-II / Multímetro"
+    ],
+    "diagramaRapido": {
+      "titulo": "Diagrama Eléctrico Rápido (MAF & PCM)",
+      "imagen": "pcm_maf_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 140' class='tech-svg'><rect x='15' y='20' width='75' height='100' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='52' y='70' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='225' y='20' width='80' height='100' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='265' y='70' fill='#f59e0b' font-size='12' text-anchor='middle'>MAF/IAT</text><line x1='90' y1='70' x2='225' y2='70' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor MAF Original",
+        "oem": "LF8B-13-215 / 197400-2010"
+      },
+      {
+        "nombre": "Junta de múltiple admisión",
+        "oem": "LF01-13-111"
+      },
+      {
+        "nombre": "Manguera de vacío PCV",
+        "oem": "LF15-13-895"
+      }
+    ],
+    "notaTaller": "En Mazda 3 BK/BL y Mazda 6 2.3L, la manguera de respiradero del cárter (PCV) debajo de la admisión suele rajarse causando P0171 intermitente en ralentí."
+  },
+  {
+    "codigo": "P0300",
+    "titulo": "Fallo de Encendido Aleatorio / Múltiples Cilindros (Random Misfire)",
+    "severidad": "Alta • Riesgo de daño al catalizador (MIL parpadeante)",
+    "sistema": "Encendido / Combustible / Mecánica",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "Allegro"
+    ],
+    "resumen": "El PCM detecta variaciones rápidas en la velocidad del cigüeñal (CKP) indicando fallos de combustión en varios cilindros.",
+    "causas": [
+      {
+        "texto": "Bujías desgastadas o fuera de calibración / Bobinas COP defectuosas",
+        "prob": "50%"
+      },
+      {
+        "texto": "Fuga de vacío grande o inyectores sucios / obstruidos",
+        "prob": "25%"
+      },
+      {
+        "texto": "Baja presión de combustible o sensor CKP con suciedad metálica",
+        "prob": "15%"
+      },
+      {
+        "texto": "Baja compresión mecánica o tiempo corrido",
+        "prob": "10%"
+      }
+    ],
+    "pruebas": [
+      "Revisar conteo de misfire por cilindro (Mode $06) en escáner para aislar si es general o concentrado.",
+      "Inspeccionar estado de bujías (gap 1.25 - 1.35 mm en MZR) y capuchones de bobinas buscando fugas de chispa.",
+      "Verificar señal de pulso en bobinas (3 pines: +12V, GND, Señal IGT 5V cuadrada desde PCM).",
+      "Medir presión de combustible y realizar prueba de compresión si persiste en frío."
+    ],
+    "pinout": {
+      "componente": "Bobina de Encendido COP (3 Pines - Motores MZR)",
+      "imagen": "bobina_cop_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='60' y='25' width='240' height='70' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='65' fill='#e2e8f0' font-size='12' text-anchor='middle'>[Pin 1: +12V IGN]  [Pin 2: GND]  [Pin 3: Señal IGT PCM]</text></svg>",
+      "valores": [
+        "Pin 1: +12V desde fusible ENGINE / IG COIL con llave en ON",
+        "Pin 2: Masa directa a culata / chasis (verificar continuidad < 0.2 Ω)",
+        "Pin 3: Pulso de disparo cuadrado 0-5V comandado por el PCM"
+      ]
+    },
+    "solucion": [
+      "Reemplazar juego de bujías por Iridium OEM (ej. ITR6F13 / ILTR5A-13G) y bobinas con fisuras en el aislamiento.",
+      "Limpiar inyectores por ultrasonido y verificar estanqueidad."
+    ],
+    "herramientas": [
+      "Escáner OBD-II (Modo $06)",
+      "Osciloscopio / Punta lógica",
+      "Compresímetro y galga de bujías"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Bobinas COP & PCM",
+      "imagen": "cop_ignition_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='65' fill='#ef4444' font-size='12' text-anchor='middle'>Bobina COP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Bobina de Encendido MZR",
+        "oem": "LF16-18-100B / L3G2-18-100B"
+      },
+      {
+        "nombre": "Bujía Iridium OEM",
+        "oem": "L3Y2-18-110"
+      }
+    ],
+    "notaTaller": "Si el fallo aparece solo en caliente bajo carga, intercambia las bobinas de lugar y observa si el contador de misfire se traslada de cilindro."
+  }
+]
