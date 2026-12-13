@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Códigos de falla — Mazda</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body class="module-body">
+  <section class="panel">
+    <form id="dtcForm" class="search-row">
+      <input
+        id="dtcInput"
+        type="search"
+        placeholder="Buscar código (ej. P0171, U0100, P0401) o síntoma..."
+        autocomplete="off"
+      />
+      <button type="submit">Consultar</button>
+    </form>
+
+    <div id="quickChips" class="chips">
+      <button type="button" class="chip" data-dtc="P0171">P0171</button>
+      <button type="button" class="chip" data-dtc="P0401">P0401</button>
+      <button type="button" class="chip" data-dtc="U0100">U0100</button>
+    </div>
+  </section>
+
+  <section id="resultado" class="panel result-panel">
+    <p class="muted">Escribe un código específico y pulsa <strong>Consultar</strong>.</p>
+  </section>
+
+  <script>
+    const FALLBACK_DTC = [
+      {
+        codigo: "P0171",
+        sistema: "Combustible / Aire",
+        modelos: ["Mazda 3", "Mazda 6", "Allegro", "Demio"],
+        resumen: "Mezcla pobre en banco 1 (exceso de aire o falta de combustible).",
+        causas: ["Fuga de vacío en admisión o manguera PCV", "Sensor MAF sucio", "Baja presión de combustible"],
+        pruebas: [
+          "Revisar LTFT/STFT en datos en vivo (si sube al ralentí: fuga de vacío).",
+          "Inspeccionar y limpiar hilo/película del MAF.",
+          "Medir presión de riel según motor."
+        ],
+        esquemaNota: "Verificar alimentación +12V, masa de referencia y señal 0–5V/frecuencia del MAF."
+      },
+      {
+        codigo: "P0401",
+        sistema: "Emisiones / EGR",
+        modelos: ["BT-50", "626", "Mazda 5"],
+        resumen: "Flujo insuficiente detectado en el sistema EGR.",
+        causas: ["Válvula EGR carbonizada", "Conductos obstruidos", "Sensor DPFE/posición con fallo"],
+        pruebas: [
+          "Activar EGR con escáner y observar cambio en MAP/combustible.",
+          "Comprobar continuidad y alimentación del actuador."
+        ],
+        esquemaNota: "Revisar bobina del actuador EGR y línea de señal hacia PCM."
+      },
+      {
+        codigo: "U0100",
+        sistema: "Red CAN",
+        modelos: ["Mazda 3", "Mazda 5", "Mazda 6", "BT-50"],
+        resumen: "Pérdida de comunicación con el módulo PCM/ECM.",
+        causas: ["Fusible/relé principal abierto", "Bus CAN-H / CAN-L en corto o abierto", "Conector sulfatado en PCM"],
+        pruebas: [
+          "Medir resistencia del bus CAN en DLC (~60 Ω con batería desconectada).",
+          "Verificar +12V y masas del PCM bajo carga."
+        ],
+        esquemaNota: "Rastrear par trenzado HS-CAN entre DLC, TCM/ABS y PCM."
+      }
+    ];
+
+    const form = document.getElementById("dtcForm");
+    const input = document.getElementById("dtcInput");
+    const result = document.getElementById("resultado");
+    let catalog = FALLBACK_DTC;
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch("data/dtc-mazda.json", { cache: "no-store" });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json) && json.length) catalog = json;
+        }
+      } catch (_) {
+        // Si se abre sin servidor HTTP, conserva FALLBACK_DTC
+      }
+      applyUrlParam();
+    }
+
+    function renderDtc(codeRaw) {
+      const q = (codeRaw || "").trim().toUpperCase();
+      if (!q) {
+        result.innerHTML = `<p class="muted">Ingresa un código válido (por ejemplo, <strong>P0171</strong>).</p>`;
+        return;
+      }
+
+      const exact = catalog.find((item) => item.codigo.toUpperCase() === q);
+      const matches = exact ? [exact] : catalog.filter(
+        (item) =>
+          item.codigo.toUpperCase().includes(q) ||
+          item.resumen.toLowerCase().includes(q.toLowerCase())
+      );
+
+      if (!matches.length) {
+        result.innerHTML = `
+          <h2>Sin coincidencias para ${q}</h2>
+          <p class="muted">Agrégala a <code>data/dtc-mazda.json</code> con su motor, síntomas y pruebas.</p>
+        `;
+        return;
+      }
+
+      const item = matches[0];
+      const url = new URL(window.location.href);
+      url.searchParams.set("dtc", item.codigo);
+      history.replaceState(null, "", url.toString());
+
+      result.innerHTML = `
+        <div class="result-header">
+          <div>
+            <span class="tag">${item.sistema}</span>
+            <h2>${item.codigo}</h2>
+          </div>
+          <small class="muted">Modelos: ${item.modelos.join(", ")}</small>
+        </div>
+        <p>${item.resumen}</p>
+        <h3>Causas probables</h3>
+        <ul>${item.causas.map((c) => `<li>${c}</li>`).join("")}</ul>
+        <h3>Pruebas recomendadas</h3>
+        <ol>${item.pruebas.map((p) => `<li>${p}</li>`).join("")}</ol>
+        <div class="callout">
+          <strong>Referencia eléctrica:</strong> ${item.esquemaNota}
+        </div>
+      `;
+    }
+
+    function applyUrlParam() {
+      const params = new URLSearchParams(window.location.search);
+      const dtc = params.get("dtc");
+      if (dtc) {
+        input.value = dtc.toUpperCase();
+        renderDtc(dtc);
+      }
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      renderDtc(input.value);
+    });
+
+    document.querySelectorAll(".chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        input.value = btn.dataset.dtc;
+        renderDtc(btn.dataset.dtc);
+      });
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.data?.type === "SET_DTC" && event.data.dtc) {
+        input.value = event.data.dtc;
+        renderDtc(event.data.dtc);
+      }
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>
