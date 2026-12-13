@@ -1,5 +1,347 @@
 [
   {
+    "codigo": "P0101",
+    "titulo": "Rango / Rendimiento del Circuito MAF / VAF (MAF/VAF Circuit Range/Performance)",
+    "severidad": "Media • Luz Check Engine (MIL) Activa",
+    "sistema": "Admisión de Aire / MAF",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio"
+    ],
+    "resumen": "La señal de flujo de masa de aire del sensor MAF no coincide con la carga estimada del motor por RPM y posición de mariposa.",
+    "causas": [
+      {
+        "texto": "Sensor MAF contaminado con aceite, polvo o humedad",
+        "prob": "45%"
+      },
+      {
+        "texto": "Fuga de aire en ducto de admisión entre MAF y cuerpo de aceleración",
+        "prob": "30%"
+      },
+      {
+        "texto": "Filtro de aire obstruido o mal asentado / conector flojo",
+        "prob": "15%"
+      },
+      {
+        "texto": "Falla interna del sensor MAF o problema de cableado/masa",
+        "prob": "10%"
+      }
+    ],
+    "pruebas": [
+      "Observar lectura MAF (g/s) en datos en vivo: en ralentí en caliente suele rondar ~2.0 a 2.8 g/s según cilindrada.",
+      "Revisar que la señal de voltaje o frecuencia suba suavemente y sin cortes al acelerar progresivamente.",
+      "Inspeccionar abrazaderas y fisuras en el ducto de admisión y verificar limpieza del filtro de aire.",
+      "Medir alimentación (+12V), masa y señal de retorno en el conector del MAF."
+    ],
+    "pinout": {
+      "componente": "Conector Sensor MAF / IAT (5 Pines)",
+      "imagen": "maf_connector.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 140' class='tech-svg'><rect x='45' y='20' width='270' height='75' rx='12' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='62' fill='#38bdf8' font-size='12' text-anchor='middle'>P1:+12V | P2:GND | P3:IAT | P4:MAF | P5:GND-Ref</text><text x='180' y='118' fill='#94a3b8' font-size='11' text-anchor='middle'>Verificar señal estable sin caídas bruscas en escáner</text></svg>",
+      "valores": [
+        "Pin 1: +12V alimentación con ignición ON",
+        "Pin 2: Masa de potencia (GND)",
+        "Pin 3: Señal IAT (varía según temperatura ambiente)",
+        "Pin 4: Señal MAF (~1.1V - 1.4V en ralentí, sube al acelerar)",
+        "Pin 5: Masa de referencia del PCM"
+      ]
+    },
+    "solucion": [
+      "Limpiar el elemento sensor con limpiador específico para sensores MAF/electrónica y dejar secar por completo.",
+      "Corregir fugas en el ducto de admisión, reemplazar filtro si está saturado y borrar DTC con escáner."
+    ],
+    "herramientas": [
+      "Escáner OBD-II con datos en vivo",
+      "Limpiador para sensor MAF",
+      "Multímetro digital"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Sensor MAF & PCM",
+      "imagen": "pcm_maf_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='15' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='55' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='225' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='265' y='65' fill='#f59e0b' font-size='12' text-anchor='middle'>MAF</text><line x1='95' y1='60' x2='225' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor MAF",
+        "oem": "LF8B-13-215 / 197400-2010"
+      },
+      {
+        "nombre": "Elemento de filtro de aire",
+        "oem": "LF50-13-Z40"
+      }
+    ],
+    "notaTaller": "Consejo de taller: evita filtros de aire aceitados en exceso; el aceite suele contaminar el hilo/película del MAF y disparar P0101 o P0171."
+  },
+  {
+    "codigo": "P0113",
+    "titulo": "Entrada Alta en Circuito de Temperatura de Aire de Admisión (IAT High Input)",
+    "severidad": "Baja / Media • Luz Check Engine Activa",
+    "sistema": "Sensores de Admisión / IAT",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Demio",
+      "BT-50"
+    ],
+    "resumen": "El PCM detecta un voltaje alto en el circuito IAT (equivalente a temperatura de aire muy baja, habitualmente con circuito abierto o desconectado).",
+    "causas": [
+      {
+        "texto": "Conector del sensor IAT desconectado, flojo o con pines sulfatados",
+        "prob": "45%"
+      },
+      {
+        "texto": "Cable de señal o masa del circuito IAT abierto / interrumpido",
+        "prob": "35%"
+      },
+      {
+        "texto": "Sensor IAT dañado internamente",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Leer temperatura IAT en datos en vivo con motor frío antes de arrancar: debe acercarse a la temperatura ambiente.",
+      "Si marca un valor extremo fijo (por ejemplo -40°C), revisar desconexión o circuito abierto.",
+      "Medir voltaje en el pin de señal IAT con conector desconectado y llave en ON (~5V de referencia según circuito)."
+    ],
+    "pinout": {
+      "componente": "Circuito Sensor IAT (Integrado en MAF o Independiente)",
+      "imagen": "iat_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='50' y='20' width='260' height='70' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Señal IAT (NTC)  &lt;---&gt;  Masa Referencia</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>A mayor temperatura, menor resistencia NTC y menor voltaje</text></svg>",
+      "valores": [
+        "Sensor NTC: resistencia disminuye al aumentar la temperatura",
+        "Circuito abierto suele reflejar lectura muy fría en escáner",
+        "Corto a masa suele reflejar lectura de temperatura muy alta"
+      ]
+    },
+    "solucion": [
+      "Reconectar y asegurar el arnés del MAF/IAT, limpiar terminales corroídos y reparar cables abiertos.",
+      "Sustituir sensor si presenta lectura errática fuera de rango frente a un termómetro de referencia."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Multímetro digital",
+      "Limpiador de contactos eléctricos"
+    ],
+    "diagramaRapido": {
+      "titulo": "Circuito Termistor IAT & PCM",
+      "imagen": "iat_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='260' y='65' fill='#22c55e' font-size='12' text-anchor='middle'>IAT (NTC)</text><line x1='100' y1='60' x2='220' y2='60' stroke='#38bdf8' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor MAF / IAT",
+        "oem": "LF8B-13-215"
+      },
+      {
+        "nombre": "Conector arnés / terminales",
+        "oem": "Verificar según modelo"
+      }
+    ],
+    "notaTaller": "Recomendación: en muchos modelos Mazda el IAT comparte carcasa con el MAF; revisa primero que el conector principal esté bien trabado tras cualquier servicio de filtro."
+  },
+  {
+    "codigo": "P0118",
+    "titulo": "Entrada Alta en Circuito de Temperatura de Refrigerante del Motor (ECT High Input)",
+    "severidad": "Alta • Puede activar electroventilador y afectar mezcla/arranque",
+    "sistema": "Refrigeración / Sensor ECT",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Allegro",
+      "BT-50"
+    ],
+    "resumen": "Señal de voltaje alta en el sensor ECT (típicamente circuito abierto o alta resistencia), interpretada como temperatura muy baja.",
+    "causas": [
+      {
+        "texto": "Conector del sensor ECT suelto, con sarro o falso contacto",
+        "prob": "40%"
+      },
+      {
+        "texto": "Cableado dañado / abierto en el ramal del motor",
+        "prob": "35%"
+      },
+      {
+        "texto": "Sensor ECT defectuoso",
+        "prob": "25%"
+      }
+    ],
+    "pruebas": [
+      "Comparar lectura ECT en escáner con temperatura real del motor (en frío debe coincidir con ambiente).",
+      "Observar si el electroventilador entra en modo de seguridad o si el arranque en frío se altera.",
+      "Revisar conector y continuidad de líneas hacia el PCM."
+    ],
+    "pinout": {
+      "componente": "Sensor ECT (2 Pines - Termistor NTC)",
+      "imagen": "ect_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='65' y='22' width='230' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#ef4444' font-size='12' text-anchor='middle'>[Pin 1: Señal ECT]   [Pin 2: Masa PCM]</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Circuito abierto -&gt; voltaje alto / lectura fría anómala</text></svg>",
+      "valores": [
+        "Pin 1: Señal de temperatura hacia el PCM",
+        "Pin 2: Masa de referencia del PCM",
+        "Comprobar con motor frío antes de encender para evitar lecturas falseadas"
+      ]
+    },
+    "solucion": [
+      "Limpiar y asegurar el conector del sensor ECT, reparar cableado si está cortado y purgar/reponer refrigerante si hubo pérdida al cambiarlo.",
+      "Reemplazar sensor ECT si su curva de resistencia no corresponde."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Multímetro digital",
+      "Termómetro infrarrojo"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Sensor ECT & PCM",
+      "imagen": "ect_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='65' fill='#ef4444' font-size='12' text-anchor='middle'>ECT</text><line x1='100' y1='60' x2='220' y2='60' stroke='#ef4444' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor de Temperatura Refrigerante (ECT)",
+        "oem": "LF01-18-840 / L321-18-840"
+      },
+      {
+        "nombre": "Refrigerante automotriz recomendado",
+        "oem": "FL22 / Especificación OEM"
+      }
+    ],
+    "notaTaller": "Tip de taller: no manipules el sensor ECT con el motor caliente; espera a que baje la presión del sistema de refrigeración."
+  },
+  {
+    "codigo": "P0128",
+    "titulo": "Temperatura del Refrigerante por Debajo del Termostato Regulador (Coolant Thermostat Below Regulating Temp)",
+    "severidad": "Media • Mayor consumo de combustible y calefacción débil",
+    "sistema": "Refrigeración / Termostato",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio"
+    ],
+    "resumen": "El motor tarda demasiado en alcanzar la temperatura normal de operación o no llega al umbral esperado tras un tiempo de marcha.",
+    "causas": [
+      {
+        "texto": "Termostato pegado en posición abierta",
+        "prob": "70%"
+      },
+      {
+        "texto": "Nivel bajo de refrigerante o burbujas de aire en el sistema",
+        "prob": "15%"
+      },
+      {
+        "texto": "Sensor ECT marcando por debajo de la temperatura real",
+        "prob": "15%"
+      }
+    ],
+    "pruebas": [
+      "Monitorear temperatura ECT en escáner desde arranque en frío en ruta o ralentí controlado.",
+      "Palpar con precaución la manguera superior del radiador al inicio del calentamiento: si calienta muy rápido antes de abrir, el termostato puede estar trabado abierto.",
+      "Verificar nivel de refrigerante en radiador/depósito y ausencia de fugas."
+    ],
+    "pinout": {
+      "componente": "Control Térmico: Termostato + Sensor ECT",
+      "imagen": "thermostat_ect_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='45' y='22' width='270' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Termostato Abierto = Enfriamiento Continuo</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Contrastar temperatura ECT con mangueras y calefacción</text></svg>",
+      "valores": [
+        "Temperatura normal de trabajo: suele estabilizarse alrededor de 82°C - 95°C según especificación",
+        "Calefacción tibia o lenta y mayor gasto de gasolina son síntomas frecuentes"
+      ]
+    },
+    "solucion": [
+      "Reemplazar el termostato y su junta/carcasa según corresponda, rellenar con refrigerante adecuado y purgar aire del sistema.",
+      "Borrar código y comprobar que alcance temperatura estable en prueba de ruta."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Termómetro infrarrojo",
+      "Herramienta de servicio de refrigeración"
+    ],
+    "diagramaRapido": {
+      "titulo": "Referencia Térmica ECT & Termostato",
+      "imagen": "thermostat_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='25' y='25' width='110' height='70' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='80' y='64' fill='#38bdf8' font-size='11' text-anchor='middle'>Termostato</text><rect x='185' y='25' width='110' height='70' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='240' y='64' fill='#f59e0b' font-size='11' text-anchor='middle'>Sensor ECT</text><line x1='135' y1='60' x2='185' y2='60' stroke='#94a3b8' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Termostato de refrigerante",
+        "oem": "LF70-15-170 / L336-15-170"
+      },
+      {
+        "nombre": "Sensor ECT",
+        "oem": "LF01-18-840"
+      }
+    ],
+    "notaTaller": "Consejo: si el cliente retiró el termostato por un recalentamiento anterior sin corregir la causa raíz, es habitual que aparezca P0128."
+  },
+  {
+    "codigo": "P0135",
+    "titulo": "Mal Funcionamiento del Circuito del Calentador de Sensor O2 (Banco 1, Sensor 1)",
+    "severidad": "Media • Retrasa entrada a lazo cerrado (Closed Loop)",
+    "sistema": "Escape / Sonda O2 / Calefactor",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "Allegro"
+    ],
+    "resumen": "El PCM detecta un fallo en la resistencia calefactora o en el control del calentador del sensor de oxígeno delantero (Banco 1, Sensor 1).",
+    "causas": [
+      {
+        "texto": "Resistencia calefactora del sensor O2 abierta o quemada",
+        "prob": "55%"
+      },
+      {
+        "texto": "Fusible quemado, relé o falta de alimentación al calentador",
+        "prob": "25%"
+      },
+      {
+        "texto": "Cableado dañado cerca del escape o mal contacto en conector",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Revisar fusibles asociados al calentador de sonda O2 / motor.",
+      "Con conector desconectado y sensor frío, medir resistencia entre los pines del calentador del sensor O2.",
+      "Verificar alimentación y control del circuito según el esquema del modelo."
+    ],
+    "pinout": {
+      "componente": "Sensor O2 Banco 1 Sensor 1 (Calefactor + Señal)",
+      "imagen": "o2_b1s1_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='50' y='20' width='260' height='72' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='50' fill='#f59e0b' font-size='12' text-anchor='middle'>Calentador (Heater)  |  Señal / Referencia O2</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Revisar fusible, arnés alejado del escape y resistencia interna</text></svg>",
+      "valores": [
+        "El calentador acelera el calentamiento del sensor en los primeros segundos de arranque",
+        "Cables quemados o pegados al tubo de escape provocan cortos o aperturas"
+      ]
+    },
+    "solucion": [
+      "Reemplazar sensor O2 Banco 1 Sensor 1 si el calentador está abierto y fijar bien el arnés para que no toque zonas calientes.",
+      "Reponer fusible dañado y verificar que no haya cortocircuito en el ramal."
+    ],
+    "herramientas": [
+      "Multímetro digital",
+      "Escáner OBD-II",
+      "Llave para sensor de oxígeno"
+    ],
+    "diagramaRapido": {
+      "titulo": "Circuito Calentador Sonda O2 (B1S1)",
+      "imagen": "o2_heater_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='260' y='64' fill='#f59e0b' font-size='12' text-anchor='middle'>O2 B1S1</text><line x1='100' y1='60' x2='220' y2='60' stroke='#f59e0b' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor de oxígeno delantero (B1S1)",
+        "oem": "L3H5-18-8G1 / LF50-18-8G1"
+      },
+      {
+        "nombre": "Fusible del circuito",
+        "oem": "Verificar caja de fusibles"
+      }
+    ],
+    "notaTaller": "Nota de taller: aplica penetrante con moderación y evita forzar el sensor en frío extremo si está muy gripado; el calor moderado del motor ayuda a aflojarlo."
+  },
+  {
     "codigo": "P0171",
     "titulo": "Mezcla Pobre en Banco 1 (System Too Lean - Bank 1)",
     "severidad": "Media • Luz Check Engine (MIL) Activa",
@@ -8,81 +350,222 @@
       "Mazda 3",
       "Mazda 6",
       "Allegro",
-      "Demio"
+      "Demio",
+      "Mazda 5"
     ],
-    "resumen": "Exceso de aire no medido o déficit de combustible detectado por el sensor de oxígeno / MAF.",
+    "resumen": "Exceso de aire no medido o déficit de combustible detectado por el control de mezcla en Banco 1.",
     "causas": [
       {
-        "texto": "Fuga de vacío en múltiple de admisión o manguera PCV",
-        "prob": "65%"
+        "texto": "Fuga de vacío en múltiple de admisión, manguera PCV o ductos",
+        "prob": "60%"
       },
       {
-        "texto": "Sensor MAF contaminado o defectuoso",
+        "texto": "Sensor MAF sucio o con lectura por debajo de lo real",
         "prob": "20%"
       },
       {
-        "texto": "Baja presión de combustible / filtro obstruido",
-        "prob": "10%"
+        "texto": "Baja presión de combustible, bomba débil o inyectores sucios",
+        "prob": "15%"
       },
       {
-        "texto": "Fugas en el escape antes de sonda O2",
+        "texto": "Fuga de escape antes del sensor de oxígeno",
         "prob": "5%"
       }
     ],
     "pruebas": [
-      "Verificar valores de LTFT / STFT con escáner (> +15% en ralentí confirma fuga de vacío).",
-      "Inspección visual o con máquina de humo en mangueras de vacío, ducto de admisión y válvula PCV.",
-      "Comprobar flujo de masa de aire (MAF) en ralentí (~2.0 - 2.5 g/s a temperatura normal) y limpiar filamento.",
-      "Medir presión de combustible en riel (~3.5 - 4.1 bar / 50 - 60 psi)."
+      "Observar STFT y LTFT en datos en vivo: valores positivos altos indican compensación por mezcla pobre.",
+      "Probar si el ajuste pobre empeora en ralentí (típico de fuga de vacío) o al acelerar (posible falta de caudal de combustible/MAF).",
+      "Inspeccionar mangueras de vacío, PCV y limpieza del MAF.",
+      "Medir presión de combustible y verificar ausencia de fugas de escape previas."
     ],
     "pinout": {
-      "componente": "MAF Sensor Connector (5 Pines)",
+      "componente": "Referencia MAF / Admisión (5 Pines)",
       "imagen": "maf_connector.png",
-      "fallbackSvg": "<svg viewBox='0 0 360 150' class='tech-svg'><rect x='40' y='25' width='280' height='80' rx='14' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='70' fill='#e2e8f0' font-size='12' text-anchor='middle'>1:+12V | 2:GND | 3:IAT | 4:Señal MAF | 5:GND-Sig</text></svg>",
+      "fallbackSvg": "<svg viewBox='0 0 360 140' class='tech-svg'><rect x='40' y='25' width='280' height='80' rx='14' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='70' fill='#e2e8f0' font-size='12' text-anchor='middle'>1:+12V | 2:GND | 3:IAT | 4:Señal MAF | 5:GND-Ref</text><text x='180' y='128' fill='#94a3b8' font-size='11' text-anchor='middle'>Revisar fugas de aire antes de cambiar piezas costosas</text></svg>",
       "valores": [
-        "Pin 1: +12V Alimentación desde relé principal (IGN ON)",
-        "Pin 2: Masa de potencia (GND chasis)",
-        "Pin 3: Señal temperatura aire admisión (IAT ~2.5V a 20°C)",
-        "Pin 4: Señal MAF en ralentí: 1.1V - 1.4V DC (acelerando sube a 3.5V+)",
-        "Pin 5: Masa de referencia electrónica desde PCM"
+        "Ajustes de combustible (STFT + LTFT) cercanos a 0% +/- 8% son normales",
+        "Limpiar MAF solo con limpiador adecuado y sin dañar el elemento"
       ]
     },
     "solucion": [
-      "Reemplazar manguera PCV agrietada debajo del múltiple de admisión (falla clásica en motores MZR LF/L3).",
-      "Limpiar sensor MAF exclusivamente con limpiador dieléctrico de contactos / MAF cleaner (nunca tocar el hilo).",
-      "Borrar códigos KAM / reiniciar adaptativos de combustible con escáner tras la reparación."
+      "Reparar fugas de vacío/PCV y juntas de admisión, limpiar el MAF y corregir baja presión de combustible o suciedad en inyectores.",
+      "Borrar códigos y verificar en prueba de manejo que los trims regresen a rangos normales."
     ],
     "herramientas": [
-      "Manómetro de presión de combustible",
-      "Probador de humo / limpiador MAF",
-      "Escáner OBD-II / Multímetro"
+      "Escáner OBD-II",
+      "Manómetro de combustible",
+      "Probador de humo / limpiador MAF"
     ],
     "diagramaRapido": {
       "titulo": "Diagrama Eléctrico Rápido (MAF & PCM)",
       "imagen": "pcm_maf_diagram.png",
-      "fallbackSvg": "<svg viewBox='0 0 320 140' class='tech-svg'><rect x='15' y='20' width='75' height='100' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='52' y='70' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='225' y='20' width='80' height='100' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='265' y='70' fill='#f59e0b' font-size='12' text-anchor='middle'>MAF/IAT</text><line x1='90' y1='70' x2='225' y2='70' stroke='#22c55e' stroke-width='2'/></svg>"
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='15' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='55' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='225' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='265' y='65' fill='#f59e0b' font-size='12' text-anchor='middle'>MAF</text><line x1='95' y1='60' x2='225' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
     },
     "repuestos": [
       {
-        "nombre": "Sensor MAF Original",
+        "nombre": "Sensor MAF",
         "oem": "LF8B-13-215 / 197400-2010"
       },
       {
-        "nombre": "Junta de múltiple admisión",
+        "nombre": "Junta de múltiple de admisión",
         "oem": "LF01-13-111"
       },
       {
-        "nombre": "Manguera de vacío PCV",
+        "nombre": "Manguera PCV",
         "oem": "LF15-13-895"
       }
     ],
-    "notaTaller": "En Mazda 3 BK/BL y Mazda 6 2.3L, la manguera de respiradero del cárter (PCV) debajo de la admisión suele rajarse causando P0171 intermitente en ralentí."
+    "notaTaller": "Tip de taller: en muchos autos con falla P0171, una simple manguera de vacío partida o floja explica el código sin necesidad de cambiar el sensor de oxígeno."
+  },
+  {
+    "codigo": "P0172",
+    "titulo": "Mezcla Rica en Banco 1 (System Too Rich - Bank 1)",
+    "severidad": "Media • Consumo elevado y humo oscuro en aceleración",
+    "sistema": "Combustible / Control de Mezcla",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Demio",
+      "Allegro"
+    ],
+    "resumen": "Exceso de combustible o falta de aire en Banco 1, haciendo que el PCM reste combustible (trims negativos).",
+    "causas": [
+      {
+        "texto": "Inyectores con goteo, pegados abiertos o con filtración",
+        "prob": "40%"
+      },
+      {
+        "texto": "Sensor MAF enviando lectura de aire mayor a la real o sucio",
+        "prob": "25%"
+      },
+      {
+        "texto": "Presión de combustible excesiva o regulador con falla",
+        "prob": "15%"
+      },
+      {
+        "texto": "Filtro de aire muy obstruido / sensor ECT marcando muy frío",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Revisar STFT y LTFT negativos en escáner (por ejemplo -10% a -25%).",
+      "Verificar lectura de temperatura ECT y estado del filtro de aire.",
+      "Comprobar presión de combustible y estanqueidad/pulsos de inyectores."
+    ],
+    "pinout": {
+      "componente": "Control de Mezcla e Inyección (Banco 1)",
+      "imagen": "injector_rich_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='45' y='22' width='270' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#ef4444' font-size='12' text-anchor='middle'>Trims Negativos = PCM Restando Combustible</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Revisar inyectores, MAF, ECT y presión de combustible</text></svg>",
+      "valores": [
+        "Humo negro, bujías tiznadas y olor a combustible sin quemar son pistas habituales",
+        "Confirmar que no haya fugas de combustible hacia la admisión"
+      ]
+    },
+    "solucion": [
+      "Reparar o limpiar/reemplazar inyectores con goteo, cambiar filtro de aire obstruido y corregir presión excesiva o lecturas erróneas de MAF/ECT.",
+      "Restablecer valores adaptativos y verificar en prueba de manejo."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Manómetro de combustible",
+      "Banco/probador de inyectores"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Referencia Mezcla & Inyección",
+      "imagen": "fuel_trim_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='64' fill='#ef4444' font-size='12' text-anchor='middle'>Inyectores</text><line x1='100' y1='60' x2='220' y2='60' stroke='#ef4444' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Inyector de combustible / kit de sellos",
+        "oem": "Verificar según motor"
+      },
+      {
+        "nombre": "Filtro de aire",
+        "oem": "LF50-13-Z40"
+      }
+    ],
+    "notaTaller": "Consejo: si el auto cuesta arrancar tras estar estacionado unos minutos y huele a gasolina, revisa si algún inyector gotea hacia el múltiple."
   },
   {
     "codigo": "P0300",
-    "titulo": "Fallo de Encendido Aleatorio / Múltiples Cilindros (Random Misfire)",
-    "severidad": "Alta • Riesgo de daño al catalizador (MIL parpadeante)",
+    "titulo": "Fallo de Encendido Aleatorio / Múltiples Cilindros (Random/Multiple Cylinder Misfire)",
+    "severidad": "Alta • Si la luz parpadea, puede dañar el convertidor catalítico",
     "sistema": "Encendido / Combustible / Mecánica",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "Allegro",
+      "BT-50"
+    ],
+    "resumen": "Detección de fallos de combustión irregulares o en varios cilindros a partir de variaciones en la señal de giro del cigüeñal.",
+    "causas": [
+      {
+        "texto": "Bujías gastadas, con holgura incorrecta o bobinas COP defectuosas",
+        "prob": "50%"
+      },
+      {
+        "texto": "Fuga de vacío importante o inyectores sucios/deficientes",
+        "prob": "25%"
+      },
+      {
+        "texto": "Baja presión de combustible o señal CKP/CMP irregular",
+        "prob": "15%"
+      },
+      {
+        "texto": "Baja compresión o problemas mecánicos internos",
+        "prob": "10%"
+      }
+    ],
+    "pruebas": [
+      "Revisar datos de misfire en escáner (si el equipo lo soporta) para identificar cilindros afectados.",
+      "Inspeccionar bujías, capuchones y bobinas buscando rastros de arco eléctrico, humedad o grietas.",
+      "Medir presión de combustible y verificar ausencia de fugas de vacío.",
+      "Hacer prueba de compresión si persiste la falla o hay tirones constantes."
+    ],
+    "pinout": {
+      "componente": "Bobina de Encendido COP (3 Pines - Referencia)",
+      "imagen": "bobina_cop_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='60' y='25' width='240' height='70' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='65' fill='#e2e8f0' font-size='12' text-anchor='middle'>[Pin 1: +12V IGN]  [Pin 2: GND]  [Pin 3: Pulso PCM]</text></svg>",
+      "valores": [
+        "Pin 1: Alimentación con ignición ON",
+        "Pin 2: Masa firme sin caída de tensión",
+        "Pin 3: Señal de disparo desde el PCM"
+      ]
+    },
+    "solucion": [
+      "Cambiar bujías por las indicadas para el motor y sustituir bobinas o capuchones en mal estado.",
+      "Limpiar inyectores o corregir presión de combustible y fugas de vacío."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Multímetro / osciloscopio",
+      "Compresímetro y galga"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Encendido COP & PCM",
+      "imagen": "cop_ignition_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='65' fill='#ef4444' font-size='12' text-anchor='middle'>Bobina COP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Bobina de encendido",
+        "oem": "LF16-18-100B / L3G2-18-100B"
+      },
+      {
+        "nombre": "Juego de bujías",
+        "oem": "L3Y2-18-110"
+      }
+    ],
+    "notaTaller": "Consejo: si lavas el motor con agua a presión, seca bien los pozos de bujías y conectores de bobinas antes de arrancar para evitar fallos de encendido."
+  },
+  {
+    "codigo": "P0301",
+    "titulo": "Fallo de Encendido Detectado en Cilindro 1 (Cylinder 1 Misfire Detected)",
+    "severidad": "Alta • Temblor en ralentí y pérdida de potencia",
+    "sistema": "Encendido / Cilindro 1",
     "modelos": [
       "Mazda 3",
       "Mazda 6",
@@ -90,65 +573,655 @@
       "Demio",
       "Allegro"
     ],
-    "resumen": "El PCM detecta variaciones rápidas en la velocidad del cigüeñal (CKP) indicando fallos de combustión en varios cilindros.",
+    "resumen": "El PCM detecta fallos de combustión específicamente asociados al Cilindro 1.",
     "causas": [
       {
-        "texto": "Bujías desgastadas o fuera de calibración / Bobinas COP defectuosas",
-        "prob": "50%"
+        "texto": "Bobina o bujía del Cilindro 1 defectuosa o con falla de aislamiento",
+        "prob": "55%"
       },
       {
-        "texto": "Fuga de vacío grande o inyectores sucios / obstruidos",
+        "texto": "Inyector del Cilindro 1 obstruido, sucio o con mal patrón de pulverización",
         "prob": "25%"
       },
       {
-        "texto": "Baja presión de combustible o sensor CKP con suciedad metálica",
+        "texto": "Fuga de vacío local o pérdida de compresión en Cilindro 1",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Intercambiar la bobina del Cilindro 1 con otro cilindro (ej. Cilindro 2) y verificar si el código migra (P0301 -> P0302).",
+      "Inspeccionar la bujía del Cilindro 1 (coloración, desgaste del electrodo, aceite o carbonilla).",
+      "Comprobar pulso e inyección del Cilindro 1 y medir compresión si no cambia al rotar bobina/bujía."
+    ],
+    "pinout": {
+      "componente": "Bobina e Inyector Cilindro 1",
+      "imagen": "cyl1_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Prueba Rápida: Rotar Bobina Cil. 1 &lt;-&gt; Cil. 2</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Si cambia el número de cilindro, confirmas bobina</text></svg>",
+      "valores": [
+        "Si el fallo se mueve al cambiar la bobina, reemplaza la bobina",
+        "Si permanece en Cilindro 1, revisa bujía, inyector y compresión"
+      ]
+    },
+    "solucion": [
+      "Sustituir bobina o bujía del Cilindro 1 según la prueba de intercambio, o limpiar/reparar el inyector correspondiente.",
+      "Borrar códigos y comprobar marcha estable en ralentí y aceleración."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Dado/llave de bujías",
+      "Compresímetro"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Cilindro 1 (Encendido / Inyección)",
+      "imagen": "cop_ignition_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='260' y='64' fill='#f59e0b' font-size='12' text-anchor='middle'>Cilindro 1</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Bobina de encendido",
+        "oem": "LF16-18-100B"
+      },
+      {
+        "nombre": "Bujía",
+        "oem": "L3Y2-18-110"
+      }
+    ],
+    "notaTaller": "Consejo: cambia una sola variable a la vez al hacer pruebas de intercambio para tener certeza diagnóstica."
+  },
+  {
+    "codigo": "P0335",
+    "titulo": "Mal Funcionamiento del Circuito del Sensor de Posición del Cigüeñal A (CKP Sensor A Circuit)",
+    "severidad": "Alta • Puede impedir el arranque o apagar el motor",
+    "sistema": "Sincronización / Sensor CKP",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "BT-50"
+    ],
+    "resumen": "El PCM no recibe una señal válida o constante del sensor de posición del cigüeñal (CKP).",
+    "causas": [
+      {
+        "texto": "Sensor CKP dañado, desajustado o con virutas metálicas adheridas",
+        "prob": "45%"
+      },
+      {
+        "texto": "Conector flojo, sulfatado o cableado dañado / rozando",
+        "prob": "35%"
+      },
+      {
+        "texto": "Rueda fónica / polea dañada o con dientes golpeados",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Observar RPM en el escáner al dar arranque: si las RPM permanecen en 0 o saltan erráticamente, hay problema de señal CKP.",
+      "Revisar el conector del sensor CKP y el recorrido del cable lejos de correas y partes móviles.",
+      "Verificar alimentación, masa y forma de onda/señal con osciloscopio o herramienta adecuada."
+    ],
+    "pinout": {
+      "componente": "Sensor CKP (Cigüeñal - Referencia)",
+      "imagen": "ckp_cmp_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Sensor CKP  &lt;---&gt;  Rueda Fónica / PCM</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Sin señal CKP válida, el PCM restringe chispa/inyección</text></svg>",
+      "valores": [
+        "Sin señal de CKP el motor puede girar con el motor de arranque pero no encender",
+        "Limpiar restos metálicos en sensores magnéticos o revisar alimentación en sensores Hall"
+      ]
+    },
+    "solucion": [
+      "Limpiar o reemplazar el sensor CKP, reparar el conector/cableado y verificar el estado de la rueda fónica.",
+      "Borrar códigos y probar arranque y estabilidad en marcha."
+    ],
+    "herramientas": [
+      "Escáner OBD-II con RPM en vivo",
+      "Multímetro / osciloscopio",
+      "Limpiador de contactos"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Sensor CKP & PCM",
+      "imagen": "ckp_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='260' y='64' fill='#22c55e' font-size='12' text-anchor='middle'>Sensor CKP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor CKP",
+        "oem": "LF01-18-221 / L3G2-18-221"
+      },
+      {
+        "nombre": "Conector / arnés de reparación",
+        "oem": "Verificar según modelo"
+      }
+    ],
+    "notaTaller": "Consejo: al instalar un sensor CKP nuevo, asegúrate de que el cable quede bien sujeto a sus grapas para que no roce con la polea."
+  },
+  {
+    "codigo": "P0340",
+    "titulo": "Mal Funcionamiento del Circuito del Sensor de Posición del Árbol de Levas A (CMP Sensor A Circuit)",
+    "severidad": "Media / Alta • Arranque prolongado o pérdida de potencia",
+    "sistema": "Sincronización / Sensor CMP",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "BT-50"
+    ],
+    "resumen": "El PCM detecta una señal ausente, intermitente o fuera de patrón en el sensor de posición del árbol de levas (CMP).",
+    "causas": [
+      {
+        "texto": "Sensor CMP defectuoso o contaminado con aceite/suciedad",
+        "prob": "45%"
+      },
+      {
+        "texto": "Conector flojo, fuga de aceite en el conector o cableado dañado",
+        "prob": "35%"
+      },
+      {
+        "texto": "Desincronización de distribución / estiramiento o salto de cadena/correa",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Leer códigos asociados (por ejemplo códigos de sincronización CKP/CMP si existen).",
+      "Inspeccionar el conector del CMP en busca de aceite de motor o terminales abiertos.",
+      "Verificar alimentación, masa y pulso de señal del CMP."
+    ],
+    "pinout": {
+      "componente": "Sensor CMP (Árbol de Levas - Referencia)",
+      "imagen": "ckp_cmp_pinout.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Sensor CMP  &lt;---&gt;  Árbol de Levas / PCM</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Revisar fugas de aceite en conector y sincronía del motor</text></svg>",
+      "valores": [
+        "La presencia de aceite dentro del conector suele provocar falsos contactos",
+        "Si hay ruidos metálicos en distribución, comprobar sincronía mecánica"
+      ]
+    },
+    "solucion": [
+      "Reemplazar el sensor CMP si está defectuoso, limpiar aceite/sulfato del conector y reparar cableado dañado.",
+      "Verificar puesta a punto si se sospecha desfase de distribución."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Multímetro / osciloscopio",
+      "Limpiador de contactos"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Sensor CMP & PCM",
+      "imagen": "cmp_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='260' y='64' fill='#f59e0b' font-size='12' text-anchor='middle'>Sensor CMP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#f59e0b' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor CMP",
+        "oem": "L3G2-18-230 / LF01-18-230"
+      },
+      {
+        "nombre": "Sello / junta según aplicación",
+        "oem": "Verificar según motor"
+      }
+    ],
+    "notaTaller": "Consejo: si el conector del CMP está lleno de aceite, revisa también el sello/retén o la zona de montaje para evitar que vuelva a ensuciarse."
+  },
+  {
+    "codigo": "P0401",
+    "titulo": "Flujo Insuficiente en Sistema EGR Detectado (EGR Flow Insufficient Detected)",
+    "severidad": "Baja / Media • Luz Check Engine Activa",
+    "sistema": "Emisiones / Sistema EGR",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "BT-50",
+      "626"
+    ],
+    "resumen": "El caudal de gases recirculados por la válvula EGR resulta menor al esperado por el PCM durante la prueba del sistema.",
+    "causas": [
+      {
+        "texto": "Conductos o puertos de EGR tapados por carbonilla",
+        "prob": "55%"
+      },
+      {
+        "texto": "Válvula EGR pegada, carbonizada o con falla eléctrica/mecánica",
+        "prob": "30%"
+      },
+      {
+        "texto": "Mangueras de vacío o sensores asociados obstruidos/defectuosos",
+        "prob": "15%"
+      }
+    ],
+    "pruebas": [
+      "Comandar la EGR con escáner bidireccional (si está disponible) y observar reacción en la marcha y valores de datos en vivo.",
+      "Desmontar la válvula EGR y revisar si el vástago/asiento está trabado con hollín o carbonilla.",
+      "Inspeccionar los conductos de paso de gases y mangueras de vacío."
+    ],
+    "pinout": {
+      "componente": "Válvula EGR & Conductos de Recirculación",
+      "imagen": "egr_connector.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='60' y='25' width='240' height='70' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='65' fill='#e2e8f0' font-size='12' text-anchor='middle'>Válvula EGR &amp; Conductos de Admisión</text></svg>",
+      "valores": [
+        "La acumulación de carbonilla es la causa más común de flujo insuficiente",
+        "Comprobar que la válvula cierre herméticamente en reposo para no generar fallos en ralentí"
+      ]
+    },
+    "solucion": [
+      "Limpiar a fondo la válvula EGR y los conductos obstruidos, o sustituir la válvula si no opera correctamente.",
+      "Usar junta nueva al rearmar y borrar el código."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Limpiador de admisión/carbonilla",
+      "Herramienta manual básica"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Circuito EGR & PCM",
+      "imagen": "egr_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='64' fill='#ef4444' font-size='12' text-anchor='middle'>EGR</text><line x1='100' y1='60' x2='220' y2='60' stroke='#f59e0b' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Válvula EGR",
+        "oem": "LF01-20-300"
+      },
+      {
+        "nombre": "Junta / empaque de EGR",
+        "oem": "LF01-20-305"
+      }
+    ],
+    "notaTaller": "Tip de taller: aunque limpies la válvula EGR, si el conducto de paso está tapado con carbón el código P0401 volverá a aparecer."
+  },
+  {
+    "codigo": "P0420",
+    "titulo": "Eficiencia del Sistema Catalítico por Debajo del Umbral (Catalyst System Efficiency Below Threshold - Bank 1)",
+    "severidad": "Media • Emisiones elevadas, no suele impedir conducir",
+    "sistema": "Escape / Convertidor Catalítico",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "Allegro"
+    ],
+    "resumen": "La señal del sensor de oxígeno posterior al catalizador (Sensor 2) oscila demasiado parecida a la del sensor anterior (Sensor 1), indicando baja capacidad de almacenamiento/conversión del catalizador.",
+    "causas": [
+      {
+        "texto": "Convertidor catalítico degradado, obstruido o contaminado",
+        "prob": "55%"
+      },
+      {
+        "texto": "Fuga de escape antes o cerca de los sensores de oxígeno",
+        "prob": "20%"
+      },
+      {
+        "texto": "Fallas previas no resueltas de mezcla (P0171/P0172) o misfire (P0300)",
         "prob": "15%"
       },
       {
-        "texto": "Baja compresión mecánica o tiempo corrido",
+        "texto": "Sensor O2 trasero (B1S2) con respuesta lenta o dañada",
         "prob": "10%"
       }
     ],
     "pruebas": [
-      "Revisar conteo de misfire por cilindro (Mode $06) en escáner para aislar si es general o concentrado.",
-      "Inspeccionar estado de bujías (gap 1.25 - 1.35 mm en MZR) y capuchones de bobinas buscando fugas de chispa.",
-      "Verificar señal de pulso en bobinas (3 pines: +12V, GND, Señal IGT 5V cuadrada desde PCM).",
-      "Medir presión de combustible y realizar prueba de compresión si persiste en frío."
+      "Verificar primero que no existan códigos de mezcla o encendido activos (como P0171, P0172 o P0300).",
+      "Inspeccionar el sistema de escape en busca de fugas, golpes o ruidos internos de cerámica suelta.",
+      "Observar en datos en vivo el comportamiento del sensor O2 delantero frente al trasero."
     ],
     "pinout": {
-      "componente": "Bobina de Encendido COP (3 Pines - Motores MZR)",
-      "imagen": "bobina_cop_pinout.png",
-      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='60' y='25' width='240' height='70' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='65' fill='#e2e8f0' font-size='12' text-anchor='middle'>[Pin 1: +12V IGN]  [Pin 2: GND]  [Pin 3: Señal IGT PCM]</text></svg>",
+      "componente": "Sensores O2 (Banco 1 Sensor 1 y Sensor 2)",
+      "imagen": "cat_o2_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 135' class='tech-svg'><rect x='45' y='22' width='270' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#22c55e' font-size='12' text-anchor='middle'>Sensor 1 (Pre-Cat)  ---&gt;  Catalizador  ---&gt;  Sensor 2 (Post-Cat)</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Descartar fugas de escape y fallos de mezcla/misfire antes</text></svg>",
       "valores": [
-        "Pin 1: +12V desde fusible ENGINE / IG COIL con llave en ON",
-        "Pin 2: Masa directa a culata / chasis (verificar continuidad < 0.2 Ω)",
-        "Pin 3: Pulso de disparo cuadrado 0-5V comandado por el PCM"
+        "Sensor 1 conmuta con frecuencia; Sensor 2 en buen estado tiende a mantenerse más estable",
+        "No cambies el catalizador sin corregir primero fallos de encendido o exceso de combustible"
       ]
     },
     "solucion": [
-      "Reemplazar juego de bujías por Iridium OEM (ej. ITR6F13 / ILTR5A-13G) y bobinas con fisuras en el aislamiento.",
-      "Limpiar inyectores por ultrasonido y verificar estanqueidad."
+      "Corregir fugas en el escape y cualquier falla de encendido o mezcla; si todo está bien y el catalizador está agotado, sustituirlo.",
+      "Borrar DTC y realizar ciclo de verificación."
     ],
     "herramientas": [
-      "Escáner OBD-II (Modo $06)",
-      "Osciloscopio / Punta lógica",
-      "Compresímetro y galga de bujías"
+      "Escáner OBD-II con gráficos de O2",
+      "Linterna / inspección de escape"
     ],
     "diagramaRapido": {
-      "titulo": "Esquema Bobinas COP & PCM",
-      "imagen": "cop_ignition_diagram.png",
-      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='65' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='20' width='80' height='80' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='65' fill='#ef4444' font-size='12' text-anchor='middle'>Bobina COP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+      "titulo": "Esquema Control Catalítico O2 B1S1/B1S2",
+      "imagen": "o2_heater_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='260' y='64' fill='#22c55e' font-size='12' text-anchor='middle'>B1S1 / B1S2</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
     },
     "repuestos": [
       {
-        "nombre": "Bobina de Encendido MZR",
-        "oem": "LF16-18-100B / L3G2-18-100B"
+        "nombre": "Convertidor catalítico / juntas de escape",
+        "oem": "Verificar según modelo"
       },
       {
-        "nombre": "Bujía Iridium OEM",
-        "oem": "L3Y2-18-110"
+        "nombre": "Sensor O2 trasero (B1S2)",
+        "oem": "Verificar según aplicación"
       }
     ],
-    "notaTaller": "Si el fallo aparece solo en caliente bajo carga, intercambia las bobinas de lugar y observa si el contador de misfire se traslada de cilindro."
+    "notaTaller": "Consejo: un fallo de encendido prolongado (P0300/P030x) o mezcla rica constante puede sobrecalentar y dañar el catalizador."
+  },
+  {
+    "codigo": "P0442",
+    "titulo": "Fuga Detectada en Sistema EVAP (Pequeña) (EVAP Control System Leak Detected - Small Leak)",
+    "severidad": "Baja • Generalmente no afecta el manejo",
+    "sistema": "Emisiones / Sistema EVAP",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio"
+    ],
+    "resumen": "El sistema de control de emisiones evaporativas detecta una pequeña pérdida de vacío o presión en el circuito de vapores de combustible.",
+    "causas": [
+      {
+        "texto": "Tapa de combustible floja, mal cerrada o con sello agrietado/reseco",
+        "prob": "50%"
+      },
+      {
+        "texto": "Manguera EVAP agrietada, desconectada o con abrazadera floja",
+        "prob": "30%"
+      },
+      {
+        "texto": "Válvula de purga (purge valve) o ventilación (vent valve) con fuga",
+        "prob": "20%"
+      }
+    ],
+    "pruebas": [
+      "Revisar el estado del sello de goma y el cierre firme de la tapa del tanque de combustible.",
+      "Inspeccionar mangueras de vapores visibles y conectores EVAP.",
+      "Utilizar máquina de humo para localizar microfugas en el sistema EVAP."
+    ],
+    "pinout": {
+      "componente": "Sistema EVAP (Tapa Tanque, Válvula Purga y Mangueras)",
+      "imagen": "evap_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Tanque &lt;---&gt; Cánister &lt;---&gt; Válvula Purga EVAP</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Primer paso: revisar tapa de gasolina y mangueras</text></svg>",
+      "valores": [
+        "Las fugas pequeñas requieren pruebas de estanqueidad o humo para ubicarse con precisión",
+        "Tras ajustar o cambiar la tapa, borrar el código puede requerir ciclos de manejo"
+      ]
+    },
+    "solucion": [
+      "Apretar o reemplazar la tapa de combustible si su sello está dañado, y reparar mangueras o válvulas EVAP con fuga.",
+      "Borrar DTC y comprobar que no regrese tras ciclos de conducción."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Probador de humo EVAP",
+      "Inspección visual"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Básico Sistema EVAP",
+      "imagen": "evap_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='61' y='64' fill='#38bdf8' font-size='11' text-anchor='middle'>PCM / Purga</text><rect x='218' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='259' y='64' fill='#22c55e' font-size='11' text-anchor='middle'>Tanque/EVAP</text><line x1='102' y1='60' x2='218' y2='60' stroke='#38bdf8' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Tapa de combustible con sello",
+        "oem": "Verificar según modelo"
+      },
+      {
+        "nombre": "Válvula de purga EVAP / manguera",
+        "oem": "Verificar según aplicación"
+      }
+    ],
+    "notaTaller": "Consejo: antes de diagnosticar piezas complejas del EVAP, verifica siempre que la tapa de gasolina esté bien cerrada y no tenga la goma cuarteada."
+  },
+  {
+    "codigo": "P0455",
+    "titulo": "Fuga Detectada en Sistema EVAP (Grande) (EVAP Control System Leak Detected - Gross Leak)",
+    "severidad": "Baja / Media • Puede acompañarse de olor a combustible",
+    "sistema": "Emisiones / Sistema EVAP",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio"
+    ],
+    "resumen": "El PCM detecta una fuga grande o desconexión importante en el sistema de control de vapores de combustible.",
+    "causas": [
+      {
+        "texto": "Tapa de combustible ausente, muy floja o mal colocada",
+        "prob": "50%"
+      },
+      {
+        "texto": "Manguera de vapores desconectada, rota o rajada",
+        "prob": "35%"
+      },
+      {
+        "texto": "Válvula de purga o ventilación trabada abierta / cánister dañado",
+        "prob": "15%"
+      }
+    ],
+    "pruebas": [
+      "Revisar de inmediato si la tapa del tanque de combustible está puesta o mal cerrada.",
+      "Inspeccionar mangueras del sistema EVAP en busca de desconexiones o roturas evidentes.",
+      "Comprobar funcionamiento de válvula de purga/ventilación y realizar prueba de humo si es necesario."
+    ],
+    "pinout": {
+      "componente": "Circuito de Vapores EVAP (Fuga Grande)",
+      "imagen": "evap_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#f59e0b' font-size='12' text-anchor='middle'>Fuga Grande EVAP: Tapa o Manguera Suelta/Rota</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Suele ser más visible que una fuga pequeña</text></svg>",
+      "valores": [
+        "Un tanque mal cerrado o una manguera suelta suelen disparar fuga grande",
+        "Evitar chispas o fuentes de ignición al revisar líneas de combustible/vapores"
+      ]
+    },
+    "solucion": [
+      "Colocar o reemplazar la tapa de combustible, reconectar o sustituir mangueras rotas y reparar válvulas defectuosas.",
+      "Borrar el DTC y confirmar que el sistema pase el monitoreo."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Inspección visual",
+      "Probador de humo EVAP"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Básico Sistema EVAP",
+      "imagen": "evap_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='61' y='64' fill='#38bdf8' font-size='11' text-anchor='middle'>PCM / Purga</text><rect x='218' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='259' y='64' fill='#ef4444' font-size='11' text-anchor='middle'>Tanque/EVAP</text><line x1='102' y1='60' x2='218' y2='60' stroke='#ef4444' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Tapa de combustible",
+        "oem": "Verificar según modelo"
+      },
+      {
+        "nombre": "Manguera / válvula EVAP",
+        "oem": "Verificar según aplicación"
+      }
+    ],
+    "notaTaller": "Consejo: si el código apareció justo después de cargar combustible o de un servicio mecánico cerca del tanque/admisión, revisa primero tapa y conexiones rápidas."
+  },
+  {
+    "codigo": "P0500",
+    "titulo": "Mal Funcionamiento del Sensor de Velocidad del Vehículo (Vehicle Speed Sensor A)",
+    "severidad": "Media • Velocímetro inestable/en cero o cambios bruscos en automáticos",
+    "sistema": "Velocidad / Transmisión / ABS",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Demio",
+      "BT-50",
+      "Allegro"
+    ],
+    "resumen": "El PCM o módulo de control no recibe una señal de velocidad del vehículo coherente o esperada durante el desplazamiento.",
+    "causas": [
+      {
+        "texto": "Sensor de velocidad / señal de rueda (ABS) defectuoso o con suciedad",
+        "prob": "40%"
+      },
+      {
+        "texto": "Cableado o conector dañado / con falso contacto",
+        "prob": "35%"
+      },
+      {
+        "texto": "Falla en módulo/sensor asociado o engrane/corona según diseño del vehículo",
+        "prob": "25%"
+      }
+    ],
+    "pruebas": [
+      "Observar velocidad del vehículo (VSS) en datos en vivo mientras el auto rueda o en prueba segura.",
+      "Comparar la lectura del escáner con el velocímetro del tablero y revisar si hay códigos de ABS o transmisión.",
+      "Inspeccionar conectores y cableado del sensor/módulo correspondiente."
+    ],
+    "pinout": {
+      "componente": "Señal de Velocidad del Vehículo (VSS / ABS)",
+      "imagen": "vss_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#38bdf8' font-size='12' text-anchor='middle'>Señal Velocidad  ---&gt;  PCM / Tablero / TCM</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Revisar datos en vivo y códigos en otros módulos</text></svg>",
+      "valores": [
+        "Según el modelo, la señal de velocidad puede provenir de un sensor dedicado o de la red ABS",
+        "Una señal intermitente afecta el cálculo de marchas y control de ralentí"
+      ]
+    },
+    "solucion": [
+      "Reparar cableado o conectores defectuosos y sustituir el sensor o componente responsable según el diagnóstico del sistema.",
+      "Borrar códigos y probar en desplazamiento."
+    ],
+    "herramientas": [
+      "Escáner OBD-II",
+      "Multímetro / osciloscopio",
+      "Inspección de cableado"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Señal de Velocidad & PCM",
+      "imagen": "vss_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='61' y='64' fill='#38bdf8' font-size='11' text-anchor='middle'>PCM / TCM</text><rect x='218' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='259' y='64' fill='#22c55e' font-size='11' text-anchor='middle'>VSS / ABS</text><line x1='102' y1='60' x2='218' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Sensor de velocidad / rueda según aplicación",
+        "oem": "Verificar según modelo"
+      }
+    ],
+    "notaTaller": "Consejo: escanea todos los módulos disponibles (motor, ABS, transmisión); un fallo en ABS puede repercutir en la lectura de velocidad."
+  },
+  {
+    "codigo": "P0562",
+    "titulo": "Voltaje del Sistema Bajo (System Voltage Low)",
+    "severidad": "Media / Alta • Reinicios, fallos de módulos o arranque difícil",
+    "sistema": "Carga y Alimentación Eléctrica",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio",
+      "Allegro",
+      "BT-50"
+    ],
+    "resumen": "El PCM detecta un voltaje de alimentación por debajo del nivel normal esperado en el sistema eléctrico del vehículo.",
+    "causas": [
+      {
+        "texto": "Batería descargada, degradada o con bornes flojos/sulfatados",
+        "prob": "45%"
+      },
+      {
+        "texto": "Alternador con baja carga, diodos dañados o correa floja/gastada",
+        "prob": "30%"
+      },
+      {
+        "texto": "Malas conexiones de masa (chasis/motor) o caída de tensión en cables principales",
+        "prob": "25%"
+      }
+    ],
+    "pruebas": [
+      "Medir voltaje en bornes de batería con motor apagado (llave en OFF) y durante el arranque.",
+      "Medir voltaje con el motor encendido y cargas activas (luces, aire, desempañador) para comprobar la carga del alternador.",
+      "Inspeccionar bornes de batería, cables de masa a carrocería/motor y fusibles principales."
+    ],
+    "pinout": {
+      "componente": "Sistema de Batería, Alternador y Masas",
+      "imagen": "charging_system_ref.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#ef4444' font-size='12' text-anchor='middle'>Batería + Alternador + Masas Principales</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>Medir voltaje directo y caída de tensión con carga</text></svg>",
+      "valores": [
+        "Con motor en marcha, el sistema de carga suele mantenerse alrededor de ~13.5V - 14.5V según condición",
+        "Bornes flojos o con sulfato generan caídas de tensión y códigos múltiples"
+      ]
+    },
+    "solucion": [
+      "Limpiar y apretar bornes y masas, cargar o sustituir batería en mal estado y reparar/reemplazar alternador o correa si no carga bien.",
+      "Borrar códigos y verificar estabilidad de voltaje."
+    ],
+    "herramientas": [
+      "Multímetro digital",
+      "Probador de batería / carga",
+      "Cepillo para bornes"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Alimentación & Carga",
+      "imagen": "charging_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='61' y='64' fill='#ef4444' font-size='11' text-anchor='middle'>Batería</text><rect x='218' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#22c55e' stroke-width='2'/><text x='259' y='64' fill='#22c55e' font-size='11' text-anchor='middle'>Alternador</text><line x1='102' y1='60' x2='218' y2='60' stroke='#ef4444' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Batería 12V / terminales",
+        "oem": "Según capacidad requerida"
+      },
+      {
+        "nombre": "Alternador / correa de accesorios",
+        "oem": "Verificar según motor"
+      }
+    ],
+    "notaTaller": "Consejo: resuelve primero el voltaje bajo (P0562); una batería débil o mala masa puede disparar códigos falsos en otros módulos."
+  },
+  {
+    "codigo": "P0700",
+    "titulo": "Solicitud de Mal Funcionamiento del Sistema de Control de Transmisión (Transmission Control System MIL Request)",
+    "severidad": "Media / Alta • Indica que la transmisión registró un código",
+    "sistema": "Transmisión Automática / TCM",
+    "modelos": [
+      "Mazda 3",
+      "Mazda 6",
+      "Mazda 5",
+      "Demio"
+    ],
+    "resumen": "El módulo de transmisión (TCM) solicita al PCM encender la luz Check Engine porque detectó una falla interna o eléctrica en la caja.",
+    "causas": [
+      {
+        "texto": "Falla en solenoide, sensor de velocidad/temperatura de caja o presión de línea",
+        "prob": "45%"
+      },
+      {
+        "texto": "Nivel o condición degradada del fluido de transmisión (ATF)",
+        "prob": "25%"
+      },
+      {
+        "texto": "Conector, arnés o comunicación entre TCM y PCM con falso contacto",
+        "prob": "30%"
+      }
+    ],
+    "pruebas": [
+      "Leer los códigos específicos del módulo de transmisión (TCM) con un escáner capaz de entrar a TCM (no solo motor).",
+      "Revisar nivel y aspecto del fluido ATF (color y olor) y descartar fugas.",
+      "Inspeccionar conector externo de la transmisión y cableado asociado."
+    ],
+    "pinout": {
+      "componente": "Enlace TCM <-> PCM y Módulo de Transmisión",
+      "imagen": "tcm_solenoids.png",
+      "fallbackSvg": "<svg viewBox='0 0 360 130' class='tech-svg'><rect x='50' y='22' width='260' height='68' rx='10' fill='#1e293b' stroke='#64748b' stroke-width='3'/><text x='180' y='52' fill='#f59e0b' font-size='12' text-anchor='middle'>P0700 = Leer Códigos Internos del TCM</text><text x='180' y='74' fill='#94a3b8' font-size='11' text-anchor='middle'>El código específico estará en la unidad de transmisión</text></svg>",
+      "valores": [
+        "P0700 por sí solo es un aviso; el detalle del fallo está en el DTC guardado en la caja",
+        "Revisar nivel de ATF siguiendo el procedimiento exacto del fabricante (temperatura y marcha)"
+      ]
+    },
+    "solucion": [
+      "Diagnosticar y reparar el código específico encontrado en la transmisión (solenoides, sensores, cableado o nivel/calidad del ATF).",
+      "Borrar códigos de TCM y PCM y verificar cambios en prueba de manejo."
+    ],
+    "herramientas": [
+      "Escáner con acceso a TCM",
+      "Multímetro",
+      "Inspección de ATF y conectores"
+    ],
+    "diagramaRapido": {
+      "titulo": "Esquema Comunicación TCM & PCM",
+      "imagen": "tcm_diagram.png",
+      "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='61' y='64' fill='#38bdf8' font-size='11' text-anchor='middle'>PCM</text><rect x='218' y='24' width='82' height='72' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='259' y='64' fill='#f59e0b' font-size='11' text-anchor='middle'>TCM</text><line x1='102' y1='60' x2='218' y2='60' stroke='#38bdf8' stroke-width='2'/></svg>"
+    },
+    "repuestos": [
+      {
+        "nombre": "Fluido ATF / filtro / solenoide según DTC del TCM",
+        "oem": "Verificar según transmisión"
+      }
+    ],
+    "notaTaller": "Consejo: no cambies solenoides a ciegas por un P0700; entra primero al módulo de transmisión para ver el código exacto del fallo."
   }
 ]
