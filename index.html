@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MazdaLab Taller — Diagnóstico Modular</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <strong>MazdaLab</strong>
+      <span>Taller &amp; DTC</span>
+    </div>
+
+    <div class="vehicle-box">
+      <label for="vehiculoSelect">Vehículo activo</label>
+      <select id="vehiculoSelect">
+        <option value="Mazda 3 (BK/BL/BM)">Mazda 3 (BK/BL/BM)</option>
+        <option value="Mazda 5">Mazda 5</option>
+        <option value="Mazda 6">Mazda 6</option>
+        <option value="Demio / Mazda 2">Demio / Mazda 2</option>
+        <option value="BT-50">BT-50</option>
+        <option value="Allegro">Allegro</option>
+        <option value="626">626</option>
+      </select>
+    </div>
+
+    <nav class="menu" aria-label="Módulos del taller">
+      <button class="nav-btn active" data-module="codigos.html">Códigos de falla</button>
+      <button class="nav-btn" data-module="diagramas.html" disabled title="Próximo módulo">Diagramas (pronto)</button>
+      <button class="nav-btn" data-module="ordenes.html" disabled title="Próximo módulo">Órdenes (pronto)</button>
+    </nav>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <h1 id="moduloTitulo">Códigos de falla</h1>
+      <span id="vehiculoBadge" class="badge">Mazda 3 (BK/BL/BM)</span>
+    </header>
+
+    <iframe id="moduloFrame" src="codigos.html" title="Módulo activo"></iframe>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>
