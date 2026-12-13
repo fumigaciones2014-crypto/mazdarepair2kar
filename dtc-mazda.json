@@ -756,6 +756,11 @@
         "archivo": "vvt_ocv_pinout.png",
         "etiqueta": "Solenoide Control Aceite VVT / OCV (2 Pines)",
         "origen": "pinout"
+      },
+      {
+        "archivo": "vvt_ocv_pinout.png",
+        "etiqueta": "Solenoide Control Aceite VVT / OCV (2 Pines)",
+        "origen": "foto_taller"
       }
     ],
     "repuestos": [
