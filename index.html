@@ -132,22 +132,29 @@
       }
 
       .zk-img-viewport {
-        height: 215px;
+        height: 225px;
         background: #020617;
         border: 1px solid #1e293b;
         border-radius: 8px;
-        overflow: auto;
+        overflow: hidden;
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
-        touch-action: pinch-zoom pan-x pan-y;
+        touch-action: none;
+        user-select: none;
       }
 
       .zk-img-viewport img {
         max-width: 100%;
         max-height: 100%;
         transform-origin: center center;
-        transition: transform 0.12s ease;
+        will-change: transform;
+        cursor: grab;
+      }
+
+      .zk-img-viewport img.dragging {
+        cursor: grabbing;
       }
 
       .zk-img-bar {
@@ -207,10 +214,10 @@
   </style>
 </head>
 <body class="app-shell">
-  <!-- VISTA MÓVIL / ANDROID SEGÚN BOCETO MAZDA REPAIR ZKARS -->
+  <!-- VISTA MÓVIL / ANDROID SEGÚN BOCETO MAZDA REPAIR 2KARS -->
   <section id="androidSketchView" class="android-sketch-panel" aria-label="Vista Android">
     <div class="zk-card">
-      <div class="zk-brand">MAZDA REPAIR ZKARS</div>
+      <div class="zk-brand">MAZDA REPAIR 2KARS</div>
       <form id="zkForm" class="zk-search-row">
         <label for="zkCodeInput">CODIGO:</label>
         <input id="zkCodeInput" type="text" value="P0171" autocomplete="off" />
@@ -619,6 +626,11 @@
     let zkImgList = [];
     let zkImgIdx = 0;
     let zkZoom = 1;
+    let zkPanX = 0;
+    let zkPanY = 0;
+    let zkDragging = false;
+    let zkDragStartX = 0;
+    let zkDragStartY = 0;
     let zkCompIdx = 0;
 
     const selectEl = document.getElementById("vehiculoSelect");
@@ -878,7 +890,7 @@
       document.getElementById("imgModal").classList.add("hidden");
     };
 
-    // --- LÓGICA ESPECÍFICA DE LA ESTRUCTURA MÓVIL / ANDROID (MAZDA REPAIR ZKARS) ---
+    // --- LÓGICA ESPECÍFICA DE LA ESTRUCTURA MÓVIL / ANDROID (MAZDA REPAIR 2KARS) ---
     function getDtcImageList(d) {
       const list = [];
       (d.imagenesReferencia || []).forEach((g) => {
@@ -920,16 +932,36 @@
       box.scrollTop = 0;
     }
 
-    function applyZkZoom() {
+    function clampPan() {
+      const vp = document.getElementById("zkImgViewport");
+      if (!vp || zkZoom <= 1) {
+        zkPanX = 0;
+        zkPanY = 0;
+        return;
+      }
+      const maxX = Math.max(60, (vp.clientWidth * (zkZoom - 1)) / 2 + 40);
+      const maxY = Math.max(60, (vp.clientHeight * (zkZoom - 1)) / 2 + 40);
+      zkPanX = Math.max(-maxX, Math.min(maxX, zkPanX));
+      zkPanY = Math.max(-maxY, Math.min(maxY, zkPanY));
+    }
+
+    function applyZkTransform() {
       const img = document.getElementById("zkViewerImg");
       if (img) {
-        img.style.transform = `scale(${zkZoom})`;
+        clampPan();
+        img.style.transform = `translate(${zkPanX}px, ${zkPanY}px) scale(${zkZoom})`;
       }
     }
 
-    function renderZkImage() {
+    function resetZkTransform() {
       zkZoom = 1;
-      applyZkZoom();
+      zkPanX = 0;
+      zkPanY = 0;
+      applyZkTransform();
+    }
+
+    function renderZkImage() {
+      resetZkTransform();
       const img = document.getElementById("zkViewerImg");
       const counter = document.getElementById("zkImgCounter");
       if (!img || !zkImgList.length) return;
@@ -993,19 +1025,60 @@
       });
 
       document.getElementById("zkZoomIn").addEventListener("click", () => {
-        zkZoom = Math.min(3.5, +(zkZoom + 0.35).toFixed(2));
-        applyZkZoom();
+        zkZoom = Math.min(4.0, +(zkZoom + 0.4).toFixed(2));
+        applyZkTransform();
       });
 
       document.getElementById("zkZoomOut").addEventListener("click", () => {
-        zkZoom = Math.max(0.75, +(zkZoom - 0.35).toFixed(2));
-        applyZkZoom();
+        zkZoom = Math.max(0.8, +(zkZoom - 0.4).toFixed(2));
+        if (zkZoom <= 1) {
+          zkPanX = 0;
+          zkPanY = 0;
+        }
+        applyZkTransform();
       });
 
       document.getElementById("zkZoomReset").addEventListener("click", () => {
-        zkZoom = 1;
-        applyZkZoom();
+        resetZkTransform();
       });
+
+      // Arrastre libre arriba, abajo, izquierda y derecha al agrandar la imagen
+      const viewport = document.getElementById("zkImgViewport");
+      const viewerImg = document.getElementById("zkViewerImg");
+
+      function startDrag(clientX, clientY) {
+        if (zkZoom <= 1) return;
+        zkDragging = true;
+        zkDragStartX = clientX - zkPanX;
+        zkDragStartY = clientY - zkPanY;
+        viewerImg.classList.add("dragging");
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!zkDragging || zkZoom <= 1) return;
+        zkPanX = clientX - zkDragStartX;
+        zkPanY = clientY - zkDragStartY;
+        applyZkTransform();
+      }
+
+      function endDrag() {
+        zkDragging = false;
+        viewerImg.classList.remove("dragging");
+      }
+
+      viewport.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        startDrag(e.clientX, e.clientY);
+      });
+
+      viewport.addEventListener("pointermove", (e) => {
+        if (!zkDragging) return;
+        moveDrag(e.clientX, e.clientY);
+      });
+
+      viewport.addEventListener("pointerup", endDrag);
+      viewport.addEventListener("pointercancel", endDrag);
+      viewport.addEventListener("pointerleave", endDrag);
 
       document.getElementById("zkCompPrev").addEventListener("click", () => {
         zkCompIdx--;
