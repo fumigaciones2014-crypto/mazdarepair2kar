@@ -119,6 +119,18 @@
       "imagen": "fuel_system_diagram.png",
       "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#ef4444' stroke-width='2'/><text x='260' y='64' fill='#ef4444' font-size='12' text-anchor='middle'>Inyector / FRP</text><line x1='100' y1='60' x2='220' y2='60' stroke='#ef4444' stroke-width='2'/></svg>"
     },
+    "imagenesReferencia": [
+      {
+        "archivo": "fuel_system_diagram.png",
+        "etiqueta": "Esquema Inyección & Bomba Combustible",
+        "origen": "diagramaRapido"
+      },
+      {
+        "archivo": "injector_pinout.png",
+        "etiqueta": "Inyector de Combustible / Sensor Riel",
+        "origen": "pinout"
+      }
+    ],
     "repuestos": [
       {
         "nombre": "Módulo bomba / filtro combustible",
@@ -807,6 +819,18 @@
       "imagen": "vvt_diagram.png",
       "fallbackSvg": "<svg viewBox='0 0 320 120' class='tech-svg'><rect x='20' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#38bdf8' stroke-width='2'/><text x='60' y='64' fill='#38bdf8' font-size='12' text-anchor='middle'>PCM</text><rect x='220' y='22' width='80' height='76' rx='6' fill='#0f172a' stroke='#f59e0b' stroke-width='2'/><text x='260' y='64' fill='#f59e0b' font-size='12' text-anchor='middle'>OCV VVT</text><line x1='100' y1='60' x2='220' y2='60' stroke='#22c55e' stroke-width='2'/></svg>"
     },
+    "imagenesReferencia": [
+      {
+        "archivo": "vvt_diagram.png",
+        "etiqueta": "Esquema Solenoide OCV / VVT & PCM",
+        "origen": "diagramaRapido"
+      },
+      {
+        "archivo": "vvt_ocv_pinout.png",
+        "etiqueta": "Solenoide Control Aceite VVT / OCV (2 Pines)",
+        "origen": "pinout"
+      }
+    ],
     "repuestos": [
       {
         "nombre": "Solenoide VVT / OCV",
