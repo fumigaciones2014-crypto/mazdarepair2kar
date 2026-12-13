@@ -1,38 +1,41 @@
-// assets/app.js
-const frame = document.getElementById("moduloFrame");
-const titleEl = document.getElementById("moduloTitulo");
-const badgeEl = document.getElementById("vehiculoBadge");
-const selectEl = document.getElementById("vehiculoSelect");
-const buttons = document.querySelectorAll(".nav-btn[data-module]");
-
-const TITLES = {
-  "codigos.html": "Códigos de falla",
-  "diagramas.html": "Diagramas eléctricos",
-  "ordenes.html": "Órdenes de taller"
-};
-
-selectEl.addEventListener("change", () => {
-  badgeEl.textContent = selectEl.value;
-  localStorage.setItem("mazda_vehiculo", selectEl.value);
-  frame.contentWindow?.postMessage(
-    { type: "SET_VEHICLE", vehicle: selectEl.value },
-    "*"
-  );
-});
-
-const savedVehicle = localStorage.getItem("mazda_vehiculo");
-if (savedVehicle) {
-  selectEl.value = savedVehicle;
-  badgeEl.textContent = savedVehicle;
+/* assets/app.css */
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #ef4444;
+  --border: #334155;
 }
 
-buttons.forEach((btn) => {
-  if (btn.disabled) return;
-  btn.addEventListener("click", () => {
-    const mod = btn.dataset.module;
-    buttons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    titleEl.textContent = TITLES[mod] || mod;
-    frame.src = mod;
-  });
-});
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+
+.layout { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.sidebar { background: var(--panel); border-right: 1px solid var(--border); padding: 1rem; display: flex; flex-direction: column; gap: 1rem; }
+.brand span { display: block; color: var(--muted); font-size: 0.85rem; }
+.vehicle-box label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+.vehicle-box select { width: 100%; padding: 0.5rem; border-radius: 6px; background: var(--card); color: var(--text); border: 1px solid var(--border); }
+
+.menu { display: flex; flex-direction: column; gap: 0.4rem; }
+.nav-btn { text-align: left; padding: 0.65rem 0.75rem; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text); cursor: pointer; }
+.nav-btn.active { background: var(--card); border-color: var(--accent); }
+.nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.workspace { display: flex; flex-direction: column; height: 100vh; }
+.topbar { display: flex; justify-content: space-between; align-items: center; padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border); background: var(--panel); }
+.topbar h1 { margin: 0; font-size: 1.1rem; }
+.badge { background: var(--card); border: 1px solid var(--border); padding: 0.25rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+#moduloFrame { flex: 1; width: 100%; border: 0; }
+
+.module-body { padding: 1rem; display: grid; gap: 1rem; }
+.panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.search-row { display: flex; gap: 0.5rem; }
+.search-row input { flex: 1; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.search-row button, .chip { padding: 0.6rem 0.9rem; border-radius: 8px; border: 1px solid var(--border); background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+.chips { display: flex; gap: 0.4rem; margin-top: 0.75rem; flex-wrap: wrap; }
+.chip { background: var(--panel); font-size: 0.85rem; }
+.tag { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; }
+.callout { margin-top: 0.75rem; padding: 0.75rem; border-left: 3px solid var(--accent); background: var(--panel); border-radius: 4px; }
+.muted { color: var(--muted); }
