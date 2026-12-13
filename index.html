@@ -1,333 +1,1034 @@
-import json
-import os
-from kivy.app import App
-from kivy.core.window import Window
-from kivy.uix.boxlayout import BoxLayout
-from kivy.uix.gridlayout import GridLayout
-from kivy.uix.scrollview import ScrollView
-from kivy.uix.label import Label
-from kivy.uix.textinput import TextInput
-from kivy.uix.button import Button
-from kivy.uix.image import Image
-from kivy.uix.scatter import Scatter
-
-
-SAMPLE_DTC = [
-    {
-        "codigo": "P0012",
-        "titulo": "Posición árbol de levas admisión (Banco 1) - tiempo retrasado",
-        "sistema": "Distribución Variable (VVT)",
-        "sintomas": [
-            "Ralentí inestable o tendencia a apagarse en frío",
-            "Pérdida de potencia en aceleración media",
-            "Luz Check Engine encendida"
-        ],
-        "causas": [
-            "Aceite degradado, bajo nivel o viscosidad incorrecta (45%)",
-            "Solenoide VVT / OCV pegado o con malla obstruida (30%)",
-            "Estiramiento de cadena o desgaste en piñón VVT (15%)",
-            "Conector o cableado del solenoide VVT / CMP (10%)"
-        ],
-        "pinout": [
-            "Conector OCV / VVT (2 pines): Pin 1 (+12V IGN) | Pin 2 (Señal PWM a masa PCM)",
-            "Resistencia nominal de bobina: ~7.0 - 8.0 Ohm",
-            "Verificar señal CKP/CMP con osciloscopio"
-        ],
-        "solucion": [
-            "Cambiar aceite y filtro a especificación Mazda y limpiar malla del solenoide VVT.",
-            "Comprobar activación bidireccional con escáner y borrar DTC."
-        ],
-        "imagenes": ["vvt_diagram.png", "vvt_ocv_pinout.png"],
-        "componentes": [
-            {"nombre": "Solenoide VVT / OCV", "oem": "L3K9-14-420A", "img": "vvt_ocv_pinout.png"},
-            {"nombre": "Sensor CMP", "oem": "L3G2-18-230", "img": "component_pinout.png"},
-            {"nombre": "Filtro Aceite MZR", "oem": "LF05-14-302B", "img": "repuesto_generico.png"}
-        ]
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes" />
+  <title>MazdaLab Taller — Diagnóstico Modular</title>
+  <!-- Apuntando directo a la raíz -->
+  <link rel="stylesheet" href="app.css" />
+  <style>
+    .android-sketch-panel {
+      display: none;
     }
-]
 
+    @media (max-width: 768px) {
+      body.app-shell > aside.sidebar,
+      body.app-shell > .main-wrapper > header.topbar,
+      body.app-shell > .main-wrapper > #viewDtc,
+      body.app-shell > .main-wrapper > #viewComponentes,
+      body.app-shell > .main-wrapper > #viewExtra {
+        display: none !important;
+      }
 
-class PinchImageScatter(Scatter):
-    """Permite pellizcar con dos dedos (scale) y arrastrar dentro del marco de imagen."""
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self.do_rotation = False
-        self.do_translation_x = True
-        self.do_translation_y = True
-        self.do_scale = True
-        self.scale_min = 0.8
-        self.scale_max = 4.0
-        self.auto_bring_to_front = False
+      .android-sketch-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px;
+        background: #070b14;
+        color: #f1f5f9;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, sans-serif;
+      }
 
-    def on_touch_down(self, touch):
-        if not self.collide_point(*touch.pos):
-            return False
-        return super().on_touch_down(touch)
+      .zk-card {
+        background: #111827;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 10px;
+      }
 
+      .zk-brand {
+        font-size: 16px;
+        font-weight: 800;
+        color: #38bdf8;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+      }
 
-class MazdaRepairAndroidApp(App):
-    def build(self):
-        Window.clearcolor = (0.04, 0.06, 0.10, 1)
-        self.catalog = self._load_catalog()
-        self.current_dtc = self.catalog[0] if self.catalog else SAMPLE_DTC[0]
-        self.active_tab = "sintoma"
-        self.img_list = self._get_images_for_dtc(self.current_dtc)
-        self.img_index = 0
-        self.comp_index = 0
+      .zk-search-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
 
-        root = BoxLayout(orientation="vertical", padding=8, spacing=6)
+      .zk-search-row label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
 
-        # 1. Cabecera MAZDA REPAIR ZKARS + CODIGO + Consultar
-        header = BoxLayout(orientation="vertical", size_hint_y=None, height=82, spacing=4)
-        lbl_brand = Label(
-            text="MAZDA REPAIR  ZKARS",
-            size_hint_y=None, height=28,
-            bold=True, color=(0.22, 0.74, 0.97, 1), halign="left", valign="middle"
-        )
-        lbl_brand.bind(size=lbl_brand.setter("text_size"))
-        header.add_widget(lbl_brand)
+      .zk-search-row input {
+        flex: 1;
+        min-width: 0;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 15px;
+        text-transform: uppercase;
+      }
 
-        search_row = BoxLayout(orientation="horizontal", size_hint_y=None, height=44, spacing=6)
-        search_row.add_widget(Label(text="CODIGO:", size_hint_x=None, width=82, bold=True))
-        self.input_code = TextInput(
-            text=self.current_dtc.get("codigo", "P0012"),
-            multiline=False, size_hint_x=1,
-            background_color=(0.12, 0.16, 0.23, 1), foreground_color=(1, 1, 1, 1)
-        )
-        btn_search = Button(
-            text="Consultar", size_hint_x=None, width=105,
-            background_color=(0.06, 0.72, 0.50, 1), bold=True
-        )
-        btn_search.bind(on_press=lambda *_: self.consultar_codigo())
-        search_row.add_widget(self.input_code)
-        search_row.add_widget(btn_search)
-        header.add_widget(search_row)
-        root.add_widget(header)
+      .zk-btn {
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #475569;
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
 
-        # 2. Pestañas: Sintoma | Causa | Pinout | Solucion + ScrollView
-        tabs_bar = BoxLayout(orientation="horizontal", size_hint_y=None, height=40, spacing=4)
-        self.tab_buttons = {}
-        for key, label_txt in [
-            ("sintoma", "Sintoma"),
-            ("causa", "Causa"),
-            ("pinout", "Pinout"),
-            ("solucion", "Solucion")
-        ]:
-            b = Button(text=label_txt, background_color=(0.15, 0.20, 0.28, 1), bold=True)
-            b.bind(on_press=lambda _btn, k=key: self.switch_tab(k))
-            self.tab_buttons[key] = b
-            tabs_bar.add_widget(b)
-        root.add_widget(tabs_bar)
+      .zk-btn-go {
+        background: #10b981;
+        color: #020617;
+        border-color: #10b981;
+      }
 
-        self.tab_scroll = ScrollView(size_hint=(1, 0.30), do_scroll_x=False, do_scroll_y=True)
-        self.tab_content_label = Label(
-            text="", size_hint_y=None, valign="top", halign="left",
-            padding=(8, 8), color=(0.95, 0.97, 0.99, 1)
-        )
-        self.tab_content_label.bind(
-            width=lambda inst, w: inst.setter("text_size")(inst, (w - 16, None)),
-            texture_size=lambda inst, sz: inst.setter("height")(inst, sz[1] + 20)
-        )
-        self.tab_scroll.add_widget(self.tab_content_label)
-        root.add_widget(self.tab_scroll)
+      .zk-tabs-bar {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-bottom: 1px solid #334155;
+        background: #0b101d;
+        border-radius: 10px 10px 0 0;
+        overflow: hidden;
+      }
 
-        # 3. Bloque Imagen con flechas < / > y zoom (+ / - / 1x + dos dedos)
-        img_section = BoxLayout(orientation="vertical", size_hint=(1, 0.34), spacing=4)
-        self.scatter_box = BoxLayout(size_hint=(1, 1))
-        self.pinch_scatter = PinchImageScatter(size_hint=(1, 1))
-        self.dtc_image = Image(source="", allow_stretch=True, keep_ratio=True)
-        self.pinch_scatter.add_widget(self.dtc_image)
-        self.scatter_box.add_widget(self.pinch_scatter)
-        img_section.add_widget(self.scatter_box)
+      .zk-tab {
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        color: #94a3b8;
+        padding: 10px 4px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
 
-        img_controls = BoxLayout(orientation="horizontal", size_hint_y=None, height=38, spacing=6)
-        btn_prev = Button(text="◀", size_hint_x=None, width=54, bold=True)
-        btn_zoom_in = Button(text="+", size_hint_x=None, width=48, bold=True)
-        btn_zoom_reset = Button(text="1x", size_hint_x=None, width=48, bold=True)
-        btn_zoom_out = Button(text="-", size_hint_x=None, width=48, bold=True)
-        self.lbl_img_info = Label(text="Imagen 1/1", font_size="12sp")
-        btn_next = Button(text="▶", size_hint_x=None, width=54, bold=True)
+      .zk-tab.active {
+        background: #38bdf8;
+        color: #020617;
+      }
 
-        btn_prev.bind(on_press=lambda *_: self.prev_image())
-        btn_next.bind(on_press=lambda *_: self.next_image())
-        btn_zoom_in.bind(on_press=lambda *_: self.adjust_zoom(1.25))
-        btn_zoom_out.bind(on_press=lambda *_: self.adjust_zoom(0.8))
-        btn_zoom_reset.bind(on_press=lambda *_: self.reset_zoom())
+      .zk-tab-scroll {
+        max-height: 205px;
+        overflow-y: auto;
+        padding: 10px 12px;
+        font-size: 13px;
+        line-height: 1.45;
+        -webkit-overflow-scrolling: touch;
+      }
 
-        for w in [btn_prev, btn_zoom_in, btn_zoom_reset, btn_zoom_out, self.lbl_img_info, btn_next]:
-            img_controls.add_widget(w)
-        img_section.add_widget(img_controls)
-        root.add_widget(img_section)
+      .zk-tab-scroll ul,
+      .zk-tab-scroll ol {
+        margin: 6px 0 0 18px;
+        padding: 0;
+      }
 
-        # 4. Base de Datos Visual de Componentes (inferior)
-        comp_section = BoxLayout(orientation="horizontal", size_hint=(1, 0.18), spacing=8)
-        comp_left = BoxLayout(orientation="vertical", size_hint_x=0.45)
-        lbl_comp_title = Label(
-            text="BASE DATOS\nVISUAL DE\nCOMPONENTES",
-            bold=True, color=(0.22, 0.74, 0.97, 1), halign="left", valign="middle"
-        )
-        lbl_comp_title.bind(size=lbl_comp_title.setter("text_size"))
-        comp_left.add_widget(lbl_comp_title)
-        comp_section.add_widget(comp_left)
+      .zk-tab-scroll li {
+        margin-bottom: 5px;
+      }
 
-        comp_right = BoxLayout(orientation="vertical", size_hint_x=0.55, spacing=3)
-        self.lbl_comp_detail = Label(text="", font_size="12sp", halign="left", valign="middle")
-        self.lbl_comp_detail.bind(size=self.lbl_comp_detail.setter("text_size"))
-        comp_right.add_widget(self.lbl_comp_detail)
+      .zk-img-viewport {
+        height: 215px;
+        background: #020617;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        overflow: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        touch-action: pinch-zoom pan-x pan-y;
+      }
 
-        comp_nav = BoxLayout(orientation="horizontal", size_hint_y=None, height=34, spacing=6)
-        btn_c_prev = Button(text="◀", bold=True)
-        btn_c_view = Button(text="Ver en Visor", bold=True)
-        btn_c_next = Button(text="▶", bold=True)
-        btn_c_prev.bind(on_press=lambda *_: self.cycle_component(-1))
-        btn_c_next.bind(on_press=lambda *_: self.cycle_component(1))
-        btn_c_view.bind(on_press=lambda *_: self.show_selected_component_in_viewer())
-        comp_nav.add_widget(btn_c_prev)
-        comp_nav.add_widget(btn_c_view)
-        comp_nav.add_widget(btn_c_next)
-        comp_right.add_widget(comp_nav)
-        comp_section.add_widget(comp_right)
+      .zk-img-viewport img {
+        max-width: 100%;
+        max-height: 100%;
+        transform-origin: center center;
+        transition: transform 0.12s ease;
+      }
 
-        root.add_widget(comp_section)
+      .zk-img-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        margin-top: 8px;
+        font-size: 11px;
+        color: #94a3b8;
+      }
 
-        self.refresh_ui()
-        return root
+      .zk-comp-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 10px;
+        align-items: center;
+      }
 
-    def _load_catalog(self):
-        for fname in ["dtc-mazda.json", "dtc_mazda.json"]:
-            if os.path.exists(fname):
-                try:
-                    with open(fname, "r", encoding="utf-8") as f:
-                        data = json.load(f)
-                    if isinstance(data, list) and data:
-                        return data
-                except Exception:
-                    pass
-        return SAMPLE_DTC
+      .zk-comp-label {
+        font-size: 13px;
+        font-weight: 800;
+        color: #38bdf8;
+        line-height: 1.25;
+      }
 
-    def _get_images_for_dtc(self, d):
-        imgs = []
-        for g in d.get("imagenesReferencia") or []:
-            fn = g.get("archivo") if isinstance(g, dict) else str(g)
-            if fn and fn not in imgs:
-                imgs.append(fn)
-        for key in ["diagramaRapido", "pinout"]:
-            sec = d.get(key) or {}
-            fn = (sec.get("imagen") or "").strip()
-            if fn and fn not in imgs:
-                imgs.append(fn)
-        for fn in d.get("imagenes") or []:
-            if fn and fn not in imgs:
-                imgs.append(fn)
-        return imgs or [f"{d.get('codigo', 'dtc').lower()}_diagram.png"]
+      .zk-comp-box {
+        background: #0b101d;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 8px;
+      }
 
-    def consultar_codigo(self):
-        q = self.input_code.text.strip().upper()
-        if not q:
-            return
-        found = next((item for item in self.catalog if item.get("codigo", "").upper() == q), None)
-        if found:
-            self.current_dtc = found
-            self.img_list = self._get_images_for_dtc(found)
-            self.img_index = 0
-            self.comp_index = 0
-            self.refresh_ui()
-        else:
-            self.tab_content_label.text = f"Código {q} no encontrado en dtc-mazda.json."
+      .zk-comp-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
 
-    def switch_tab(self, tab_key):
-        self.active_tab = tab_key
-        self.refresh_tab_text()
+      .zk-comp-oem {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
 
-    def refresh_tab_text(self):
-        d = self.current_dtc
-        cod = d.get("codigo", "")
-        tit = d.get("titulo", "")
-        for k, btn in self.tab_buttons.items():
-            btn.background_color = (0.22, 0.74, 0.97, 1) if k == self.active_tab else (0.15, 0.20, 0.28, 1)
+      .zk-comp-controls {
+        display: flex;
+        gap: 5px;
+        margin-top: 7px;
+      }
 
-        if self.active_tab == "sintoma":
-            lines = [f"{cod} — {tit}", "", d.get("resumen", "")]
-            for s in d.get("sintomas") or d.get("pruebas") or []:
-                lines.append(f"• {s}")
-        elif self.active_tab == "causa":
-            lines = [f"Causas probables ({cod}):", ""]
-            for c in d.get("causas") or []:
-                if isinstance(c, dict):
-                    lines.append(f"• {c.get('texto', '')} ({c.get('prob', '')})")
-                else:
-                    lines.append(f"• {c}")
-        elif self.active_tab == "pinout":
-            pin = d.get("pinout") or {}
-            lines = [f"Pinout / Mediciones ({pin.get('componente', cod)}):", ""]
-            for v in pin.get("valores") or d.get("pinout") or []:
-                if isinstance(v, str):
-                    lines.append(f"• {v}")
-        else:
-            lines = [f"Solución recomendada ({cod}):", ""]
-            for sol in d.get("solucion") or []:
-                lines.append(f"• {sol}")
-            if d.get("notaTaller"):
-                lines.append(f"\nNota taller: {d['notaTaller']}")
+      .zk-comp-controls button {
+        padding: 5px 8px;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body class="app-shell">
+  <!-- VISTA MÓVIL / ANDROID SEGÚN BOCETO MAZDA REPAIR ZKARS -->
+  <section id="androidSketchView" class="android-sketch-panel" aria-label="Vista Android">
+    <div class="zk-card">
+      <div class="zk-brand">MAZDA REPAIR ZKARS</div>
+      <form id="zkForm" class="zk-search-row">
+        <label for="zkCodeInput">CODIGO:</label>
+        <input id="zkCodeInput" type="text" value="P0171" autocomplete="off" />
+        <button type="submit" class="zk-btn zk-btn-go">Consultar</button>
+      </form>
+    </div>
 
-        self.tab_content_label.text = "\n".join(lines)
-        self.tab_scroll.scroll_y = 1
+    <div class="zk-card" style="padding: 0;">
+      <div class="zk-tabs-bar">
+        <button type="button" class="zk-tab active" data-zk-tab="sintoma">Sintoma</button>
+        <button type="button" class="zk-tab" data-zk-tab="causa">Causa</button>
+        <button type="button" class="zk-tab" data-zk-tab="pinout">Pinout</button>
+        <button type="button" class="zk-tab" data-zk-tab="solucion">Solucion</button>
+      </div>
+      <div id="zkTabScroll" class="zk-tab-scroll"></div>
+    </div>
 
-    def refresh_image_view(self):
-        self.reset_zoom()
-        total = len(self.img_list)
-        fn = self.img_list[self.img_index]
-        self.dtc_image.source = fn if os.path.exists(fn) else ""
-        self.dtc_image.reload()
-        exists_txt = "OK" if os.path.exists(fn) else "Falta en raíz"
-        self.lbl_img_info.text = f"{self.img_index + 1}/{total} • {fn} ({exists_txt})"
+    <div class="zk-card">
+      <div id="zkImgViewport" class="zk-img-viewport">
+        <img id="zkViewerImg" src="pcm_maf_diagram.png" alt="Imagen referencial" />
+      </div>
+      <div class="zk-img-bar">
+        <button type="button" id="zkPrevImg" class="zk-btn">◀</button>
+        <button type="button" id="zkZoomOut" class="zk-btn">-</button>
+        <button type="button" id="zkZoomReset" class="zk-btn">1x</button>
+        <button type="button" id="zkZoomIn" class="zk-btn">+</button>
+        <span id="zkImgCounter">1 / 1</span>
+        <button type="button" id="zkNextImg" class="zk-btn">▶</button>
+      </div>
+    </div>
 
-    def prev_image(self):
-        if self.img_list:
-            self.img_index = (self.img_index - 1) % len(self.img_list)
-            self.refresh_image_view()
+    <div class="zk-card zk-comp-grid">
+      <div class="zk-comp-label">BASE DATOS<br/>VISUAL DE<br/>COMPONENTES</div>
+      <div class="zk-comp-box">
+        <div id="zkCompName" class="zk-comp-name">Sensor MAF Original</div>
+        <div id="zkCompOem" class="zk-comp-oem">OEM: LF8B-13-215</div>
+        <div class="zk-comp-controls">
+          <button type="button" id="zkCompPrev" class="zk-btn">◀</button>
+          <button type="button" id="zkCompZoom" class="zk-btn">+</button>
+          <button type="button" id="zkCompNext" class="zk-btn">▶</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    def next_image(self):
-        if self.img_list:
-            self.img_index = (self.img_index + 1) % len(self.img_list)
-            self.refresh_image_view()
+  <!-- BARRA LATERAL IZQUIERDA -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">M</div>
+      <div>
+        <strong>MazdaLab</strong>
+        <span>Taller &amp; Diagnóstico</span>
+      </div>
+    </div>
 
-    def adjust_zoom(self, factor):
-        new_scale = max(0.8, min(4.0, self.pinch_scatter.scale * factor))
-        self.pinch_scatter.scale = new_scale
+    <div class="vehicle-card">
+      <label for="vehiculoSelect">VEHÍCULO ACTIVO</label>
+      <select id="vehiculoSelect">
+        <option value="Mazda 3 (BK/BL/BM) • Motor 2.0L MZR / LF">Mazda 3 (BK/BL/BM)</option>
+        <option value="Mazda 6 (GG/GH) • Motor 2.3L / 2.5L">Mazda 6 (2.3L / 2.5L)</option>
+        <option value="Mazda 5 • Motor 2.0L">Mazda 5</option>
+        <option value="Demio / Mazda 2 • Motor 1.5L">Demio / Mazda 2</option>
+        <option value="BT-50 • 2.5L / 3.0L">BT-50</option>
+        <option value="Allegro • 1.6L / 1.8L">Allegro</option>
+        <option value="626 • 2.0L">626</option>
+      </select>
+      <small id="motorInfo" class="muted">Motor 2.0L MZR / LF</small>
+    </div>
 
-    def reset_zoom(self):
-        self.pinch_scatter.scale = 1.0
-        self.pinch_scatter.pos = self.scatter_box.pos
+    <div class="nav-section">
+      <span class="nav-label">MÓDULOS</span>
+      <nav class="menu">
+        <button class="nav-btn active" data-view="dtc">
+          <span class="icon">⚠</span> Códigos de falla (DTC)
+        </button>
+        <button class="nav-btn" data-view="diagramas">
+          <span class="icon">⚡</span> Diagramas Eléctricos
+        </button>
+        <button class="nav-btn" data-view="componentes">
+          <span class="icon">🔌</span> Guía de Componentes / Pinout
+        </button>
+        <button class="nav-btn" data-view="torque">
+          <span class="icon">📐</span> Calculadora de Torque &amp; Ajustes
+        </button>
+      </nav>
+    </div>
 
-    def refresh_component_view(self):
-        comps = self.current_dtc.get("repuestos") or self.current_dtc.get("componentes") or SAMPLE_DTC[0]["componentes"]
-        self.comp_index = self.comp_index % len(comps)
-        c = comps[self.comp_index]
-        nombre = c.get("nombre", "Componente")
-        oem = c.get("oem", "OEM")
-        self.lbl_comp_detail.text = f"[{self.comp_index + 1}/{len(comps)}] {nombre}\nOEM: {oem}"
+    <div class="sidebar-footer">
+      <div class="tech-status">
+        <strong>Mecánico Autorizado</strong>
+        <span class="status-online">● Sistema Listo • Base Raíz</span>
+      </div>
+    </div>
+  </aside>
 
-    def cycle_component(self, delta):
-        comps = self.current_dtc.get("repuestos") or self.current_dtc.get("componentes") or SAMPLE_DTC[0]["componentes"]
-        self.comp_index = (self.comp_index + delta) % len(comps)
-        self.refresh_component_view()
+  <!-- ÁREA PRINCIPAL -->
+  <div class="main-wrapper">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="moduloTitulo">Códigos de falla (DTC)</h1>
+        <p id="moduloSubtitulo">Diagnóstico y procedimientos recomendados</p>
+      </div>
 
-    def show_selected_component_in_viewer(self):
-        comps = self.current_dtc.get("repuestos") or self.current_dtc.get("componentes") or SAMPLE_DTC[0]["componentes"]
-        c = comps[self.comp_index]
-        img = (c.get("imagen") or c.get("img") or "").strip()
-        if img:
-            if img not in self.img_list:
-                self.img_list.append(img)
-            self.img_index = self.img_list.index(img)
-            self.refresh_image_view()
+      <div class="topbar-controls">
+        <span id="vehiculoBadge" class="badge-vehicle">Mazda 3 (BK/BL/BM) • 2.0L</span>
+        <form id="dtcForm" class="global-search">
+          <input
+            id="dtcInput"
+            type="search"
+            placeholder="Buscar código (P0171, U0100...), síntoma o componente..."
+            autocomplete="off"
+          />
+          <button type="submit">Consultar</button>
+        </form>
+      </div>
+    </header>
 
-    def refresh_ui(self):
-        self.refresh_tab_text()
-        self.refresh_image_view()
-        self.refresh_component_view()
+    <!-- CONTENIDO CENTRAL + PANEL DERECHO -->
+    <div id="viewDtc" class="workspace-grid">
+      <!-- COLUMNA CENTRAL DE DIAGNÓSTICO -->
+      <section class="center-column">
+        <div class="breadcrumb-bar">
+          <span id="breadcrumbText">Mazda &gt; Diagnóstico &gt; Consulta DTC</span>
+          <div id="quickChips" class="chips">
+            <button type="button" class="chip active" data-dtc="P0171"><span class="dot orange"></span>P0171</button>
+            <button type="button" class="chip" data-dtc="P0401"><span class="dot yellow"></span>P0401</button>
+            <button type="button" class="chip" data-dtc="U0100"><span class="dot red"></span>U0100</button>
+            <button type="button" class="chip" data-dtc="P0300"><span class="dot red"></span>P0300</button>
+          </div>
+        </div>
 
+        <!-- TARJETA PRINCIPAL DEL DTC -->
+        <article id="dtcCard" class="diagnostic-card">
+          <!-- Se renderiza dinámicamente por JS -->
+        </article>
+      </section>
 
-if __name__ == "__main__":
-    MazdaRepairAndroidApp().run()
+      <!-- COLUMNA DERECHA (HERRAMIENTAS, DIAGRAMA RÁPIDO Y REPUESTOS) -->
+      <aside id="rightSidebar" class="right-column">
+        <!-- Se renderiza dinámicamente por JS -->
+      </aside>
+    </div>
+
+    <!-- VISTA DE GALERÍA DE COMPONENTES / PINOUTS -->
+    <div id="viewComponentes" class="single-view hidden">
+      <div class="card-box">
+        <h2>Base de Datos Visual de Componentes y Pinouts</h2>
+        <p class="muted">Haz clic en cualquier componente para ampliar su esquema de pines y valores de referencia.</p>
+        <div id="galeriaComponentes" class="gallery-grid"></div>
+      </div>
+    </div>
+
+    <!-- VISTA DE DIAGRAMAS / TORQUE -->
+    <div id="viewExtra" class="single-view hidden">
+      <div class="card-box" id="extraContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA AMPLIAR IMÁGENES / DIAGRAMAS -->
+  <div id="imgModal" class="modal hidden" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <h3 id="modalTitle">Esquema Técnico</h3>
+      <img id="modalImg" src="" alt="Vista ampliada" />
+      <p id="modalCaption" class="muted"></p>
+    </div>
+  </div>
+
+  <script>
+    // BASE DE DATOS MAESTRA (Se fusiona con dtc-mazda.json en la raíz si existe)
+    const FALLBACK_DTC = [
+      {
+        codigo: "P0171",
+        titulo: "Mezcla Pobre en Banco 1 (System Too Lean - Bank 1)",
+        severidad: "Media • Luz Check Engine (MIL) Activa",
+        sistema: "Combustible / Admisión de Aire",
+        modelos: ["Mazda 3", "Mazda 6", "Allegro", "Demio"],
+        resumen: "Exceso de aire no medido o déficit de combustible detectado por el sensor de oxígeno / MAF.",
+        causas: [
+          { texto: "Fuga de vacío en múltiple de admisión o manguera PCV", prob: "65%" },
+          { texto: "Sensor MAF contaminado o defectuoso", prob: "20%" },
+          { texto: "Baja presión de combustible / filtro obstruido", prob: "10%" },
+          { texto: "Fugas en el escape antes de sonda O2", prob: "5%" }
+        ],
+        pruebas: [
+          "Verificar valores de LTFT / STFT con escáner (> +15% en ralentí confirma fuga de vacío).",
+          "Inspección visual o con máquina de humo en mangueras de vacío, ducto de admisión y válvula PCV.",
+          "Comprobar flujo de masa de aire (MAF) en ralentí (~2.0 - 2.5 g/s a temperatura normal) y limpiar filamento.",
+          "Medir presión de combustible en riel (~3.5 - 4.1 bar / 50 - 60 psi)."
+        ],
+        pinout: {
+          componente: "MAF Sensor Connector (5 Pines)",
+          imagen: "maf_connector.png",
+          fallbackSvg: `<svg viewBox="0 0 360 150" class="tech-svg">
+            <rect x="40" y="25" width="280" height="80" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+            <rect x="130" y="12" width="100" height="14" rx="4" fill="#334155"/>
+            <g fill="#0f172a" stroke="#94a3b8" stroke-width="2">
+              <rect x="70" y="50" width="32" height="30" rx="4"/><rect x="115" y="50" width="32" height="30" rx="4"/>
+              <rect x="160" y="50" width="32" height="30" rx="4"/><rect x="205" y="50" width="32" height="30" rx="4"/>
+              <rect x="250" y="50" width="32" height="30" rx="4"/>
+            </g>
+            <text x="86" y="70" fill="#ef4444" font-size="11" text-anchor="middle" font-weight="bold">1</text>
+            <text x="131" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">2</text>
+            <text x="176" y="70" fill="#38bdf8" font-size="11" text-anchor="middle">3</text>
+            <text x="221" y="70" fill="#22c55e" font-size="11" text-anchor="middle" font-weight="bold">4</text>
+            <text x="266" y="70" fill="#e2e8f0" font-size="11" text-anchor="middle">5</text>
+            <text x="180" y="132" fill="#94a3b8" font-size="11" text-anchor="middle">1:+12V | 2:GND | 3:IAT | 4:Señal MAF (1.1V-1.4V) | 5:GND-Sig</text>
+          </svg>`,
+          valores: [
+            "Pin 1: +12V Alimentación desde relé principal (IGN ON)",
+            "Pin 2: Masa de potencia (GND chasis)",
+            "Pin 3: Señal temperatura aire admisión (IAT ~2.5V a 20°C)",
+            "Pin 4: Señal MAF en ralentí: 1.1V - 1.4V DC (acelerando sube a 3.5V+)",
+            "Pin 5: Masa de referencia electrónica desde PCM"
+          ]
+        },
+        solucion: [
+          "Reemplazar manguera PCV agrietada debajo del múltiple de admisión (falla clásica en motores MZR LF/L3).",
+          "Limpiar sensor MAF exclusivamente con limpiador dieléctrico de contactos / MAF cleaner (nunca tocar el hilo).",
+          "Borrar códigos KAM / reiniciar adaptativos de combustible con escáner tras la reparación."
+        ],
+        herramientas: [
+          "Manómetro de presión de combustible",
+          "Probador de humo / limpiador MAF",
+          "Escáner OBD-II / Multímetro"
+        ],
+        diagramaRapido: {
+          titulo: "Diagrama Eléctrico Rápido (MAF & PCM)",
+          imagen: "pcm_maf_diagram.png",
+          fallbackSvg: `<svg viewBox="0 0 320 140" class="tech-svg">
+            <rect x="15" y="20" width="75" height="100" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="52" y="40" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">PCM</text>
+            <text x="52" y="62" fill="#94a3b8" font-size="10" text-anchor="middle">Pin 2D (MAF)</text>
+            <text x="52" y="82" fill="#94a3b8" font-size="10" text-anchor="middle">Pin 2A (IAT)</text>
+            <text x="52" y="102" fill="#94a3b8" font-size="10" text-anchor="middle">Pin 2C (GND)</text>
+            <rect x="225" y="20" width="80" height="100" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+            <text x="265" y="40" fill="#f59e0b" font-size="12" text-anchor="middle" font-weight="bold">MAF/IAT</text>
+            <text x="265" y="62" fill="#e2e8f0" font-size="10" text-anchor="middle">Pin 4 (Sig)</text>
+            <text x="265" y="82" fill="#e2e8f0" font-size="10" text-anchor="middle">Pin 3 (IAT)</text>
+            <text x="265" y="102" fill="#e2e8f0" font-size="10" text-anchor="middle">Pin 1 (+12V)</text>
+            <line x1="90" y1="58" x2="225" y2="58" stroke="#22c55e" stroke-width="2"/>
+            <line x1="90" y1="78" x2="225" y2="78" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="90" y1="98" x2="225" y2="98" stroke="#ef4444" stroke-width="2" stroke-dasharray="4"/>
+          </svg>`
+        },
+        repuestos: [
+          { nombre: "Sensor MAF Original", oem: "LF8B-13-215 / 197400-2010" },
+          { nombre: "Junta de múltiple admisión", oem: "LF01-13-111" },
+          { nombre: "Manguera de vacío PCV", oem: "LF15-13-895" }
+        ],
+        notaTaller: "En Mazda 3 BK/BL y Mazda 6 2.3L, la manguera de respiradero del cárter (PCV) debajo de la admisión suele rajarse causando P0171 intermitente en ralentí."
+      },
+      {
+        codigo: "P0401",
+        titulo: "Flujo Insuficiente en Sistema EGR (EGR Flow Insufficient)",
+        severidad: "Baja / Media • Luz Check Engine Activa",
+        sistema: "Control de Emisiones / EGR",
+        modelos: ["BT-50", "626", "Mazda 5", "Mazda 3"],
+        resumen: "El PCM no detecta la caída esperada en presión MAP al comandar la apertura de la válvula EGR.",
+        causas: [
+          { texto: "Conductos de EGR obstruidos por carbonilla en admisión", prob: "55%" },
+          { texto: "Válvula EGR paso a paso trabada o bobina abierta", prob: "30%" },
+          { texto: "Sensor MAP sucio o sin respuesta", prob: "15%" }
+        ],
+        pruebas: [
+          "Comandar apertura de EGR al 50% con escáner en ralentí: el motor debe fallar o apagarse si el conducto está libre.",
+          "Medir resistencia de las 4 bobinas del motor paso a paso de la EGR (aprox. 20 - 24 Ω cada devanado).",
+          "Verificar alimentación +12V en los pines centrales del conector EGR con ignición en ON."
+        ],
+        pinout: {
+          componente: "Válvula EGR Paso a Paso (6 Pines)",
+          imagen: "egr_connector.png",
+          fallbackSvg: `<svg viewBox="0 0 360 130" class="tech-svg">
+            <rect x="60" y="25" width="240" height="70" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+            <text x="180" y="55" fill="#e2e8f0" font-size="12" text-anchor="middle">[1:S1] [2:+12V] [3:S2]</text>
+            <text x="180" y="78" fill="#e2e8f0" font-size="12" text-anchor="middle">[4:S3] [5:+12V] [6:S4]</text>
+            <text x="180" y="115" fill="#94a3b8" font-size="11" text-anchor="middle">Pines 2 y 5: +12V común | Pines 1,3,4,6: Pulsos a masa desde PCM</text>
+          </svg>`,
+          valores: [
+            "Pines 2 y 5: +12V batería con llave en contacto",
+            "Pines 1, 3, 4 y 6: Controlados por pulsos a masa del PCM",
+            "Resistencia entre Pin 2 y Pines 1/3: 20 - 24 Ω"
+          ]
+        },
+        solucion: [
+          "Desmontar cuerpo de aceleración y válvula EGR para descarbonizar los pasajes internos hacia el múltiple.",
+          "Reemplazar empaque metálico de EGR y verificar funcionamiento bidireccional con escáner."
+        ],
+        herramientas: ["Escáner con test de actuadores", "Multímetro digital", "Limpiador de carburador / ultrasonido"],
+        diagramaRapido: {
+          titulo: "Circuito Actuador EGR & PCM",
+          imagen: "egr_diagram.png",
+          fallbackSvg: `<svg viewBox="0 0 320 120" class="tech-svg">
+            <rect x="20" y="20" width="80" height="80" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="60" y="65" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">PCM</text>
+            <rect x="220" y="20" width="80" height="80" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="260" y="65" fill="#ef4444" font-size="12" text-anchor="middle" font-weight="bold">EGR Stepper</text>
+            <line x1="100" y1="45" x2="220" y2="45" stroke="#22c55e" stroke-width="2"/>
+            <line x1="100" y1="75" x2="220" y2="75" stroke="#f59e0b" stroke-width="2"/>
+          </svg>`
+        },
+        repuestos: [
+          { nombre: "Válvula EGR Mazda MZR", oem: "LF01-20-300" },
+          { nombre: "Empaque metálico EGR", oem: "LF01-20-305" }
+        ],
+        notaTaller: "Si la válvula suena haciendo clic al quitar el contacto pero arroja P0401, el problema casi siempre es el ducto tapado dentro del múltiple de admisión."
+      },
+      {
+        codigo: "U0100",
+        titulo: "Pérdida de Comunicación con ECM / PCM (Lost Comm with PCM)",
+        severidad: "Alta • No enciende / Modo Emergencia",
+        sistema: "Red de Comunicación HS-CAN",
+        modelos: ["Mazda 3", "Mazda 5", "Mazda 6", "BT-50"],
+        resumen: "Los módulos del vehículo (TCM, ABS, Instrumentos) no reciben tramas de datos del módulo de motor PCM.",
+        causas: [
+          { texto: "Falta de alimentación +12V o masa en el PCM (Relé Main defectuoso)", prob: "45%" },
+          { texto: "Línea CAN-H o CAN-L abierta, en corto o conector sulfatado", prob: "35%" },
+          { texto: "Módulo intermediario (ABS o TCM) tumbando la red CAN", prob: "20%" }
+        ],
+        pruebas: [
+          "Medir resistencia entre Pin 6 (CAN-H) y Pin 14 (CAN-L) del conector OBD-II con batería desconectada: debe marcar ~60 Ω.",
+          "Con llave en ON, medir voltaje en OBD-II Pin 6 (~2.6V - 2.8V) y Pin 14 (~2.2V - 2.4V).",
+          "Comprobar fusible MAIN y activación del relé principal del PCM en caja de fusibles del motor."
+        ],
+        pinout: {
+          componente: "Conector DLC OBD-II (Red HS-CAN)",
+          imagen: "obd2_pinout.png",
+          fallbackSvg: `<svg viewBox="0 0 360 130" class="tech-svg">
+            <polygon points="40,25 320,25 300,95 60,95" fill="#1e293b" stroke="#64748b" stroke-width="3"/>
+            <text x="180" y="52" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="bold">Pin 6: HS-CAN High (~2.7V)</text>
+            <text x="180" y="76" fill="#f59e0b" font-size="12" text-anchor="middle" font-weight="bold">Pin 14: HS-CAN Low (~2.3V)</text>
+            <text x="180" y="115" fill="#94a3b8" font-size="11" text-anchor="middle">Pin 4 & 5: Masa | Pin 16: +12V Batería | Resistencia bus: 60 Ω</text>
+          </svg>`,
+          valores: [
+            "Resistencia total de red (60 Ω): Dos resistencias terminadoras de 120 Ω en paralelo (PCM + Tablero)",
+            "Si marca 120 Ω: Línea abierta hacia uno de los módulos terminadores",
+            "Pin 16 OBD-II: +12V constante"
+          ]
+        },
+        solucion: [
+          "Limpiar sulfatación en conectores principales del PCM (ubicado junto a la caja de batería en Mazda 3).",
+          "Reparar cableado par trenzado HS-CAN o reemplazar relé principal de alimentación PCM."
+        ],
+        herramientas: ["Multímetro automotriz", "Osciloscopio 2 canales", "Punta lógica"],
+        diagramaRapido: {
+          titulo: "Topología Bus HS-CAN Mazda",
+          imagen: "can_topology.png",
+          fallbackSvg: `<svg viewBox="0 0 320 120" class="tech-svg">
+            <rect x="15" y="35" width="75" height="50" rx="6" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+            <text x="52" y="64" fill="#ef4444" font-size="11" text-anchor="middle">PCM (120Ω)</text>
+            <rect x="122" y="35" width="75" height="50" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="160" y="64" fill="#38bdf8" font-size="11" text-anchor="middle">TCM / ABS</text>
+            <rect x="230" y="35" width="75" height="50" rx="6" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+            <text x="267" y="64" fill="#22c55e" font-size="11" text-anchor="middle">IC (120Ω)</text>
+            <line x1="90" y1="52" x2="230" y2="52" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="90" y1="68" x2="230" y2="68" stroke="#f59e0b" stroke-width="2"/>
+          </svg>`
+        },
+        repuestos: [
+          { nombre: "Relé Principal PCM", oem: "AJ51-18-821" },
+          { nombre: "Conector PCM / Terminales", oem: "N/A - Reparación arnés" }
+        ],
+        notaTaller: "En Mazda 3, el agua de lluvia o ácido de batería suele corroer el arnés justo debajo del soporte de la batería causando pérdida de comunicación CAN."
+      }
+    ];
+
+    // BASE DE DATOS DE IMÁGENES DE COMPONENTES (Rutas en la raíz)
+    const COMPONENTES_DB = [
+      {
+        id: "maf-mzr",
+        nombre: "Sensor MAF / IAT (5 Pines)",
+        sistema: "Admisión • Mazda 3 / 6 / Demio",
+        imagen: "maf_connector.png",
+        descripcion: "Pin 1: +12V | Pin 2: GND | Pin 3: IAT | Pin 4: Señal MAF (1.1V-1.4V ralentí) | Pin 5: Masa PCM."
+      },
+      {
+        id: "cmp-ckp",
+        nombre: "Sensores CKP y CMP (Efecto Hall)",
+        sistema: "Sincronización • Motores MZR 2.0 / 2.3",
+        imagen: "ckp_cmp_pinout.png",
+        descripcion: "Alimentación +12V o +5V según año, masa de referencia y señal cuadrada 0-5V sincronizada (rueda fónica 36-1)."
+      },
+      {
+        id: "tcm-solenoides",
+        nombre: "Conector Solenoides Transmisión FN4A-EL / FS5A-EL",
+        sistema: "Transmisión Automática",
+        imagen: "tcm_solenoids.png",
+        descripcion: "Resistencia de solenoides Shift A/B/C: 12-16 Ω. Solenoides EPC / PWM: 3-5 Ω."
+      },
+      {
+        id: "obd2-can",
+        nombre: "Conector Diagnóstico OBD-II (HS-CAN / MS-CAN)",
+        sistema: "Redes de Comunicación",
+        imagen: "obd2_pinout.png",
+        descripcion: "HS-CAN: Pines 6 y 14 (60 Ω). MS-CAN (Carrocería): Pines 3 y 11."
+      }
+    ];
+
+    let catalog = FALLBACK_DTC;
+    let currentDtc = FALLBACK_DTC[0];
+    let activeTab = "sintomas";
+
+    // Estado exclusivo vista móvil / Android
+    let zkTab = "sintoma";
+    let zkImgList = [];
+    let zkImgIdx = 0;
+    let zkZoom = 1;
+    let zkCompIdx = 0;
+
+    const selectEl = document.getElementById("vehiculoSelect");
+    const badgeEl = document.getElementById("vehiculoBadge");
+    const motorInfoEl = document.getElementById("motorInfo");
+    const dtcForm = document.getElementById("dtcForm");
+    const dtcInput = document.getElementById("dtcInput");
+
+    selectEl.addEventListener("change", () => {
+      const val = selectEl.value;
+      badgeEl.textContent = val;
+      motorInfoEl.textContent = val.split("•")[1]?.trim() || val;
+      localStorage.setItem("mazda_vehiculo", val);
+      renderAll();
+    });
+
+    const savedVehicle = localStorage.getItem("mazda_vehiculo");
+    if (savedVehicle) {
+      selectEl.value = savedVehicle;
+      badgeEl.textContent = savedVehicle;
+      motorInfoEl.textContent = savedVehicle.split("•")[1]?.trim() || savedVehicle;
+    }
+
+    async function initCatalog() {
+      try {
+        const res = await fetch("dtc-mazda.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) {
+            catalog = data;
+            currentDtc = catalog[0];
+          }
+        }
+      } catch (_) {}
+      renderAll();
+      renderGaleria();
+      initAndroidSketch();
+    }
+
+    function searchDtc(query) {
+      const q = (query || "").trim().toUpperCase();
+      if (!q) return;
+      const found = catalog.find(
+        (d) =>
+          d.codigo.toUpperCase() === q ||
+          d.codigo.toUpperCase().includes(q) ||
+          d.titulo.toLowerCase().includes(q.toLowerCase()) ||
+          d.resumen.toLowerCase().includes(q.toLowerCase())
+      );
+
+      if (found) {
+        currentDtc = found;
+        activeTab = "sintomas";
+        document.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.dtc === found.codigo);
+        });
+        renderAll();
+        syncAndroidSketchWithCurrent(found);
+      } else {
+        document.getElementById("dtcCard").innerHTML = `
+          <div class="empty-state">
+            <h2>Sin resultados para "${q}"</h2>
+            <p class="muted">Este código aún no está registrado en <code>dtc-mazda.json</code>.</p>
+          </div>
+        `;
+        document.getElementById("zkTabScroll").innerHTML = `<p>Código <strong>${q}</strong> no encontrado en <code>dtc-mazda.json</code>.</p>`;
+      }
+    }
+
+    dtcForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      searchDtc(dtcInput.value);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        dtcInput.value = chip.dataset.dtc;
+        searchDtc(chip.dataset.dtc);
+      });
+    });
+
+    function renderAll() {
+      const d = currentDtc;
+      const vehiculoShort = selectEl.value.split("•")[0].trim();
+      document.getElementById("breadcrumbText").textContent = `${vehiculoShort} > ${d.sistema} > ${d.codigo}`;
+
+      let tabBody = "";
+      if (activeTab === "sintomas") {
+        tabBody = `
+          <h3>Causas más probables</h3>
+          <ul class="cause-list">
+            ${d.causas.map((c) => `<li><span class="check-icon">✔</span> ${c.texto} <strong>(${c.prob})</strong></li>`).join("")}
+          </ul>
+          <h3>Pruebas recomendadas paso a paso</h3>
+          <ol class="step-list">
+            ${d.pruebas.map((p) => `<li>${p}</li>`).join("")}
+          </ol>
+        `;
+      } else if (activeTab === "pruebas") {
+        tabBody = `
+          <h3>Protocolo de Medición y Diagnóstico</h3>
+          <ol class="step-list">
+            ${d.pruebas.map((p) => `<li>${p}</li>`).join("")}
+          </ol>
+          <div class="callout-box">
+            <strong>Tip de Osciloscopio / Multímetro:</strong> Verifica siempre las masas bajo carga antes de condenar un sensor o el PCM.
+          </div>
+        `;
+      } else if (activeTab === "pinout") {
+        tabBody = `
+          <h3>${d.pinout.componente}</h3>
+          <div class="pinout-visual" onclick="openModal('${d.pinout.componente}', '${d.pinout.imagen}', '${d.pinout.valores[0]}')">
+            <img src="${d.pinout.imagen}" alt="${d.pinout.componente}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div style="display:none;">${d.pinout.fallbackSvg}</div>
+            <span class="zoom-hint">🔍 Clic para ampliar guía visual</span>
+          </div>
+          <ul class="pin-list">
+            ${d.pinout.valores.map((v) => `<li>${v}</li>`).join("")}
+          </ul>
+        `;
+      } else if (activeTab === "solucion") {
+        tabBody = `
+          <h3>Solución y Reparación Recomendada</h3>
+          <ul class="cause-list">
+            ${d.solucion.map((s) => `<li><span class="check-icon">🔧</span> ${s}</li>`).join("")}
+          </ul>
+          <div class="callout-box">
+            <strong>Verificación post-reparación:</strong> Realizar ciclo de conducción y confirmar que los monitores OBD-II completen sin códigos pendientes.
+          </div>
+        `;
+      }
+
+      document.getElementById("dtcCard").innerHTML = `
+        <div class="dtc-header">
+          <h2>${d.codigo} — ${d.titulo}</h2>
+          <div class="badges-row">
+            <span class="severity-badge">⚠ Severidad: ${d.severidad}</span>
+            <span class="system-badge">${d.sistema}</span>
+          </div>
+          <div class="summary-banner">
+            ⚠ ${d.resumen}
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button class="tab-btn ${activeTab === "sintomas" ? "active" : ""}" onclick="switchTab('sintomas')">ⓘ Síntomas y Causas</button>
+          <button class="tab-btn ${activeTab === "pruebas" ? "active" : ""}" onclick="switchTab('pruebas')">📋 Procedimiento de Prueba</button>
+          <button class="tab-btn ${activeTab === "pinout" ? "active" : ""}" onclick="switchTab('pinout')">🔌 Diagrama / Pinout</button>
+          <button class="tab-btn ${activeTab === "solucion" ? "active" : ""}" onclick="switchTab('solucion')">✅ Solución Recomendada</button>
+        </div>
+
+        <div class="tab-content-area">
+          ${tabBody}
+        </div>
+      `;
+
+      document.getElementById("rightSidebar").innerHTML = `
+        <div class="side-card">
+          <h4>🛠 Herramientas requeridas</h4>
+          <ul class="clean-list">
+            ${d.herramientas.map((h) => `<li>• ${h}</li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="side-card">
+          <h4>⚡ ${d.diagramaRapido.titulo}</h4>
+          <div class="mini-diagram" onclick="openModal('${d.diagramaRapido.titulo}', '${d.diagramaRapido.imagen}', '${d.notaTaller}')">
+            <img src="${d.diagramaRapido.imagen}" alt="${d.diagramaRapido.titulo}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div style="display:none;">${d.diagramaRapido.fallbackSvg}</div>
+            <span class="zoom-badge">🔍 Ampliar esquema</span>
+          </div>
+        </div>
+
+        <div class="side-card">
+          <h4>⚙ Repuestos comunes (${vehiculoShort})</h4>
+          <ul class="parts-list">
+            ${d.repuestos.map((r) => `<li><strong>${r.nombre}</strong><span>OEM: ${r.oem}</span></li>`).join("")}
+          </ul>
+        </div>
+
+        <div class="side-card note-card">
+          <h4>📝 Notas del Taller / Tips</h4>
+          <p>${d.notaTaller}</p>
+        </div>
+      `;
+    }
+
+    window.switchTab = function(tab) {
+      activeTab = tab;
+      renderAll();
+    };
+
+    function renderGaleria() {
+      const grid = document.getElementById("galeriaComponentes");
+      grid.innerHTML = COMPONENTES_DB.map((comp) => `
+        <div class="gallery-item" onclick="openModal('${comp.nombre}', '${comp.imagen}', '${comp.descripcion}')">
+          <div class="gallery-thumb">
+            <img src="${comp.imagen}" alt="${comp.nombre}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22160%22><rect width=%22100%%22 height=%22100%%22 fill=%22%230f172a%22/><text x=%2250%%22 y=%2250%%22 fill=%22%2394a3b8%22 font-family=%22sans-serif%22 font-size=%2213%22 text-anchor=%22middle%22>Subir a raíz: ${comp.imagen}</text></svg>'" />
+          </div>
+          <div class="gallery-info">
+            <span class="tag">${comp.sistema}</span>
+            <h4>${comp.nombre}</h4>
+            <p class="muted">${comp.descripcion}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const view = btn.dataset.view;
+
+        document.getElementById("viewDtc").classList.add("hidden");
+        document.getElementById("viewComponentes").classList.add("hidden");
+        document.getElementById("viewExtra").classList.add("hidden");
+
+        if (view === "dtc") {
+          document.getElementById("viewDtc").classList.remove("hidden");
+          document.getElementById("moduloTitulo").textContent = "Códigos de falla (DTC)";
+        } else if (view === "componentes") {
+          document.getElementById("viewComponentes").classList.remove("hidden");
+          document.getElementById("moduloTitulo").textContent = "Guía de Componentes & Pinouts";
+        } else if (view === "diagramas") {
+          document.getElementById("viewExtra").classList.remove("hidden");
+          document.getElementById("moduloTitulo").textContent = "Diagramas Eléctricos";
+          document.getElementById("extraContent").innerHTML = `<h2>Esquemas Eléctricos por Sistema</h2><p class="muted">Selecciona un código DTC o sube tus diagramas en PNG/JPG a la raíz del repositorio para vincularlos aquí.</p>`;
+        } else if (view === "torque") {
+          document.getElementById("viewExtra").classList.remove("hidden");
+          document.getElementById("moduloTitulo").textContent = "Especificaciones de Torque & Ajustes";
+          document.getElementById("extraContent").innerHTML = `
+            <h2>Torques Referenciales Motores Mazda MZR (2.0L / 2.3L)</h2>
+            <ul class="clean-list">
+              <li>• <strong>Bujías:</strong> 15 - 20 Nm (11 - 15 lb-ft)</li>
+              <li>• <strong>Tapa de válvulas:</strong> 8 - 10 Nm (en secuencia espiral)</li>
+              <li>• <strong>Múltiple de admisión:</strong> 18 - 22 Nm</li>
+              <li>• <strong>Sensor CKP / CMP:</strong> 8 - 10 Nm</li>
+              <li>• <strong>Tapón drenaje cárter:</strong> 30 - 40 Nm</li>
+            </ul>`;
+        }
+      });
+    });
+
+    window.openModal = function(title, imgSrc, caption) {
+      document.getElementById("modalTitle").textContent = title;
+      const img = document.getElementById("modalImg");
+      img.src = imgSrc;
+      img.onerror = function() {
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><rect width='100%' height='100%' fill='%230f172a'/><text x='50%' y='45%' fill='%2338bdf8' font-family='sans-serif' font-size='16' text-anchor='middle'>Imagen pendiente por subir a la raíz:</text><text x='50%' y='58%' fill='%23e2e8f0' font-family='monospace' font-size='14' text-anchor='middle'>" + imgSrc + "</text></svg>";
+      };
+      document.getElementById("modalCaption").textContent = caption;
+      document.getElementById("imgModal").classList.remove("hidden");
+    };
+
+    window.closeModal = function() {
+      document.getElementById("imgModal").classList.add("hidden");
+    };
+
+    // --- LÓGICA ESPECÍFICA DE LA ESTRUCTURA MÓVIL / ANDROID (MAZDA REPAIR ZKARS) ---
+    function getDtcImageList(d) {
+      const list = [];
+      (d.imagenesReferencia || []).forEach((g) => {
+        const fn = typeof g === "string" ? g : g.archivo;
+        if (fn && !list.includes(fn)) list.push(fn);
+      });
+      if (d.diagramaRapido?.imagen && !list.includes(d.diagramaRapido.imagen)) {
+        list.push(d.diagramaRapido.imagen);
+      }
+      if (d.pinout?.imagen && !list.includes(d.pinout.imagen)) {
+        list.push(d.pinout.imagen);
+      }
+      return list.length ? list : [`${(d.codigo || "dtc").toLowerCase()}_diagram.png`];
+    }
+
+    function renderZkTab() {
+      const d = currentDtc;
+      const box = document.getElementById("zkTabScroll");
+      if (!box || !d) return;
+
+      let items = [];
+      let heading = "";
+
+      if (zkTab === "sintoma") {
+        heading = `${d.codigo} — ${d.titulo}`;
+        items = [d.resumen, ...(d.pruebas || [])].filter(Boolean);
+      } else if (zkTab === "causa") {
+        heading = `Causas (${d.codigo})`;
+        items = (d.causas || []).map((c) => typeof c === "string" ? c : `${c.texto} (${c.prob || ""})`);
+      } else if (zkTab === "pinout") {
+        heading = d.pinout?.componente || `Pinout ${d.codigo}`;
+        items = d.pinout?.valores || [];
+      } else {
+        heading = `Solución (${d.codigo})`;
+        items = [...(d.solucion || []), d.notaTaller ? `Nota: ${d.notaTaller}` : ""].filter(Boolean);
+      }
+
+      box.innerHTML = `<strong>${heading}</strong><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+      box.scrollTop = 0;
+    }
+
+    function applyZkZoom() {
+      const img = document.getElementById("zkViewerImg");
+      if (img) {
+        img.style.transform = `scale(${zkZoom})`;
+      }
+    }
+
+    function renderZkImage() {
+      zkZoom = 1;
+      applyZkZoom();
+      const img = document.getElementById("zkViewerImg");
+      const counter = document.getElementById("zkImgCounter");
+      if (!img || !zkImgList.length) return;
+
+      zkImgIdx = ((zkImgIdx % zkImgList.length) + zkImgList.length) % zkImgList.length;
+      const file = zkImgList[zkImgIdx];
+      img.src = file;
+      img.onerror = function() {
+        this.src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='500' height='220'><rect width='100%' height='100%' fill='%230b1120'/><text x='50%' y='45%' fill='%2338bdf8' font-family='sans-serif' font-size='14' text-anchor='middle'>Imagen pendiente por subir a la raíz:</text><text x='50%' y='60%' fill='%23e2e8f0' font-family='monospace' font-size='13' text-anchor='middle'>" + file + "</text></svg>";
+      };
+      if (counter) {
+        counter.textContent = `${zkImgIdx + 1}/${zkImgList.length}`;
+      }
+    }
+
+    function renderZkComponent() {
+      const comps = (currentDtc.repuestos && currentDtc.repuestos.length)
+        ? currentDtc.repuestos
+        : COMPONENTES_DB.map((c) => ({ nombre: c.nombre, oem: c.sistema, imagen: c.imagen }));
+      zkCompIdx = ((zkCompIdx % comps.length) + comps.length) % comps.length;
+      const c = comps[zkCompIdx];
+      document.getElementById("zkCompName").textContent = c.nombre || "Componente";
+      document.getElementById("zkCompOem").textContent = `OEM: ${c.oem || "N/A"}`;
+    }
+
+    function syncAndroidSketchWithCurrent(d) {
+      document.getElementById("zkCodeInput").value = d.codigo || "";
+      zkImgList = getDtcImageList(d);
+      zkImgIdx = 0;
+      zkCompIdx = 0;
+      renderZkTab();
+      renderZkImage();
+      renderZkComponent();
+    }
+
+    function initAndroidSketch() {
+      document.getElementById("zkForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = document.getElementById("zkCodeInput").value.trim().toUpperCase();
+        dtcInput.value = val;
+        searchDtc(val);
+      });
+
+      document.querySelectorAll(".zk-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".zk-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          zkTab = btn.dataset.zkTab;
+          renderZkTab();
+        });
+      });
+
+      document.getElementById("zkPrevImg").addEventListener("click", () => {
+        zkImgIdx--;
+        renderZkImage();
+      });
+
+      document.getElementById("zkNextImg").addEventListener("click", () => {
+        zkImgIdx++;
+        renderZkImage();
+      });
+
+      document.getElementById("zkZoomIn").addEventListener("click", () => {
+        zkZoom = Math.min(3.5, +(zkZoom + 0.35).toFixed(2));
+        applyZkZoom();
+      });
+
+      document.getElementById("zkZoomOut").addEventListener("click", () => {
+        zkZoom = Math.max(0.75, +(zkZoom - 0.35).toFixed(2));
+        applyZkZoom();
+      });
+
+      document.getElementById("zkZoomReset").addEventListener("click", () => {
+        zkZoom = 1;
+        applyZkZoom();
+      });
+
+      document.getElementById("zkCompPrev").addEventListener("click", () => {
+        zkCompIdx--;
+        renderZkComponent();
+      });
+
+      document.getElementById("zkCompNext").addEventListener("click", () => {
+        zkCompIdx++;
+        renderZkComponent();
+      });
+
+      document.getElementById("zkCompZoom").addEventListener("click", () => {
+        const comps = (currentDtc.repuestos && currentDtc.repuestos.length)
+          ? currentDtc.repuestos
+          : COMPONENTES_DB;
+        const c = comps[zkCompIdx % comps.length];
+        openModal(c.nombre || "Componente", c.imagen || zkImgList[zkImgIdx] || "", `OEM: ${c.oem || "N/A"}`);
+      });
+
+      syncAndroidSketchWithCurrent(currentDtc);
+    }
+
+    initCatalog();
+  </script>
+</body>
+</html>
